@@ -28,7 +28,6 @@ export function buildDraftAgentControls(input: {
   onApplyAgentProfile: DraftAgentControlsProps["onApplyAgentProfile"];
   onClearAgentProfile?: DraftAgentControlsProps["onClearAgentProfile"];
   selectedAgentProfileId?: string | null;
-  shouldRecordAgentProfileUserSelection?: boolean;
   onDropdownClose?: DraftAgentControlsProps["onDropdownClose"];
   context: NonNullable<DraftAgentControlsProps["context"]>;
   metadata: Record<string, JsonValue>;
@@ -42,7 +41,6 @@ export function buildDraftAgentControls(input: {
     onApplyAgentProfile,
     onClearAgentProfile,
     selectedAgentProfileId,
-    shouldRecordAgentProfileUserSelection,
     onDropdownClose,
     context,
     metadata,
@@ -68,7 +66,6 @@ export function buildDraftAgentControls(input: {
     onApplyAgentProfile,
     ...(onClearAgentProfile ? { onClearAgentProfile } : {}),
     selectedAgentProfileId,
-    shouldRecordAgentProfileUserSelection,
     optionControls,
     options,
     onSetOption,

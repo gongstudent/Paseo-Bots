@@ -122,6 +122,7 @@ import {
   type MaterializedAgentProfile,
 } from "@/agent-profiles";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
+import { resolveComposerSelections } from "@/composer/draft/agent-profile";
 
 interface AgentControlOption {
   id: string;
@@ -146,8 +147,6 @@ interface ControlledAgentControlsProps {
   agentProfiles?: AgentProfilePicker | null;
   onApplyAgentProfile?: (profileId: string) => void;
   onClearAgentProfile?: () => void;
-  onAgentProfileUserSelection?: () => void;
-  shouldRecordAgentProfileUserSelection?: boolean;
   selectedAgentProfileId?: string | null;
   onEditAgentProfiles?: () => void;
   onCreateAgentProfile?: (seed: AgentProfileSeed) => Promise<AgentProfile | null> | void;
@@ -183,7 +182,6 @@ export interface DraftAgentControlsProps {
   onApplyAgentProfile: DraftAgentProfileControls["applyProfile"];
   onClearAgentProfile?: DraftAgentProfileControls["clearProfile"];
   selectedAgentProfileId?: string | null;
-  shouldRecordAgentProfileUserSelection?: boolean;
   /** The controls the daemon described for the draft; absent until it answers. */
   optionControls?: ComposerOptionControls;
   /** What the draft will create with, edits included, whether or not the daemon has answered. */
@@ -1740,7 +1738,6 @@ export function DraftAgentControls({
   onApplyAgentProfile,
   onClearAgentProfile,
   selectedAgentProfileId,
-  shouldRecordAgentProfileUserSelection,
   optionControls,
   options,
   onSetOption,
@@ -1799,29 +1796,24 @@ export function DraftAgentControls({
   const profileEditor = useAgentProfileEditor(modelSelectorServerId);
   const profileActions = resolveAgentProfileEditorActions(agentProfiles !== null, profileEditor);
 
-  const handleAgentProfileUserSelection = useCallback(() => {
-    onSetMetadata({ agentProfileId: "none", botSkills: null });
-  }, [onSetMetadata]);
-  const handleSelectModeBeforeProfileClear = useCallback(
-    (modeId: string) => {
-      handleAgentProfileUserSelection();
-      onSelectMode(modeId);
-    },
-    [handleAgentProfileUserSelection, onSelectMode],
-  );
-  const handleSelectModelBeforeProfileClear = useCallback(
-    (modelId: string) => {
-      handleAgentProfileUserSelection();
-      onSelectModel(modelId);
-    },
-    [handleAgentProfileUserSelection, onSelectModel],
-  );
-  const handleSelectProviderAndModelBeforeProfileClear = useCallback(
-    (provider: AgentProvider, modelId: string) => {
-      handleAgentProfileUserSelection();
-      return onSelectProviderAndModel(provider, modelId);
-    },
-    [handleAgentProfileUserSelection, onSelectProviderAndModel],
+  // A Bot is the session's owning identity, not a preset: picking a mode, model, provider or
+  // thinking option never ends it. Only choosing a Bot or General writes the draft's Bot.
+  const selections = useMemo(
+    () =>
+      resolveComposerSelections({
+        selectedProvider,
+        onSelectMode,
+        onSelectModel,
+        onSelectProviderAndModel,
+        onSelectThinkingOption,
+      }),
+    [
+      onSelectMode,
+      onSelectModel,
+      onSelectProviderAndModel,
+      onSelectThinkingOption,
+      selectedProvider,
+    ],
   );
   const modeControl = useMemo<AgentModeControlValue | null>(
     () =>
@@ -1831,7 +1823,7 @@ export function DraftAgentControls({
             providerDefinitions,
             modeOptions,
             selectedModeId: selectedMode,
-            onSelectMode: handleSelectModeBeforeProfileClear,
+            onSelectMode: selections.selectMode,
             disabled,
           }
         : null,
@@ -1841,21 +1833,7 @@ export function DraftAgentControls({
       providerDefinitions,
       selectedMode,
       selectedProvider,
-      handleSelectModeBeforeProfileClear,
-    ],
-  );
-  const selectWithProfileEnd = useCallback(
-    (provider: string, modelId: string) => {
-      if (provider === selectedProvider) {
-        handleSelectModelBeforeProfileClear(modelId);
-        return;
-      }
-      handleSelectProviderAndModelBeforeProfileClear(provider, modelId);
-    },
-    [
-      handleSelectModelBeforeProfileClear,
-      handleSelectProviderAndModelBeforeProfileClear,
-      selectedProvider,
+      selections.selectMode,
     ],
   );
 
@@ -1874,10 +1852,10 @@ export function DraftAgentControls({
         thinking: effectiveSelectedThinkingOption ?? null,
         options,
         metadata,
-        onSelectProviderAndModel: handleSelectProviderAndModelBeforeProfileClear,
-        onSelectModel: handleSelectModelBeforeProfileClear,
-        onSelectMode: handleSelectModeBeforeProfileClear,
-        onSelectThinkingOption,
+        onSelectProviderAndModel: selections.selectProviderAndModel,
+        onSelectModel: selections.selectModel,
+        onSelectMode: selections.selectMode,
+        onSelectThinkingOption: selections.selectThinkingOption,
         onSetOption,
         onSetMetadata,
       }),
@@ -1887,10 +1865,10 @@ export function DraftAgentControls({
       isLocked,
       effectiveSelectedThinkingOption,
       metadata,
-      handleSelectModeBeforeProfileClear,
-      handleSelectModelBeforeProfileClear,
-      handleSelectProviderAndModelBeforeProfileClear,
-      onSelectThinkingOption,
+      selections.selectMode,
+      selections.selectModel,
+      selections.selectProviderAndModel,
+      selections.selectThinkingOption,
       onSetMetadata,
       onSetOption,
       options,
@@ -1920,17 +1898,12 @@ export function DraftAgentControls({
         providers: modelSelectorProviders,
         selectedProvider,
         selectedModelId: effectiveModelId,
-        select: (provider, modelId) => {
-          selectWithProfileEnd(provider, modelId);
-        },
+        select: selections.selectModelOrProvider,
       },
       thinking: {
         options: thinkingOptions,
         selectedId: selectedThinkingOptionId,
-        select: (thinkingOptionId) => {
-          handleAgentProfileUserSelection();
-          onSelectThinkingOption(thinkingOptionId);
-        },
+        select: selections.selectThinkingOption,
       },
       modes: toCommandCenterModes(modeControl),
       optionControls: optionControls ?? null,
@@ -1943,11 +1916,10 @@ export function DraftAgentControls({
       agentProfiles,
       modelSelectorProviders,
       effectiveModelId,
-      selectWithProfileEnd,
+      selections.selectModelOrProvider,
       thinkingOptions,
       selectedThinkingOptionId,
-      handleAgentProfileUserSelection,
-      onSelectThinkingOption,
+      selections.selectThinkingOption,
       modeControl,
       optionControls,
     ],
@@ -1969,21 +1941,19 @@ export function DraftAgentControls({
               modelSelectorProviders={modelSelectorProviders}
               modelOptions={modelOptions}
               selectedModelId={selectedModel}
-              onSelectModel={handleSelectModelBeforeProfileClear}
-              onSelectProviderAndModel={selectWithProfileEnd}
+              onSelectModel={selections.selectModel}
+              onSelectProviderAndModel={selections.selectModelOrProvider}
               isModelLoading={isAllModelsLoading}
               agentProfiles={agentProfiles}
               onApplyAgentProfile={agentProfiles?.applyProfile}
               onClearAgentProfile={agentProfiles?.clearProfile}
               selectedAgentProfileId={selectedAgentProfileId}
-              onAgentProfileUserSelection={handleAgentProfileUserSelection}
-              shouldRecordAgentProfileUserSelection={shouldRecordAgentProfileUserSelection}
               onEditAgentProfiles={handleEditAgentProfiles}
               onCreateAgentProfile={profileActions.create}
               onEditAgentProfile={profileActions.edit}
               thinkingOptions={mappedThinkingOptions.length > 0 ? mappedThinkingOptions : undefined}
               selectedThinkingOptionId={effectiveSelectedThinkingOption}
-              onSelectThinkingOption={onSelectThinkingOption}
+              onSelectThinkingOption={selections.selectThinkingOption}
               optionControls={optionControls}
               onDropdownClose={onDropdownClose}
               onModelSelectorOpen={onModelSelectorOpen}

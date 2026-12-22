@@ -32,10 +32,12 @@ import type { ComposerTextSource } from "@/composer/text-source";
 import { isWeb } from "@/constants/platform";
 import {
   buildDraftAgentProfileMetadata,
-  buildInitialBotSeed,
   GENERAL_BOT_ID,
   normalizeInitialBotId,
+  openLaunchBotClaim,
   readActiveDraftAgentProfile,
+  seedLaunchBot,
+  type LaunchBotClaim,
 } from "@/composer/draft/agent-profile";
 
 const NO_METADATA: Record<string, JsonValue> = {};
@@ -52,7 +54,10 @@ interface AgentInputDraftComposerOptions {
   context?: "draft" | "new-workspace";
   isVisible?: boolean;
   lockedWorkingDir?: string;
-  /** A Bot a `/new?botId=` launch opens the draft with; applies only to an untouched draft. */
+  /**
+   * A Bot a `/new?botId=` launch opens the draft with. Seeded once per launch, over whatever
+   * Bot an earlier visit to the shared draft left behind.
+   */
   initialBotId?: string;
 }
 
@@ -320,38 +325,40 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
     () => readActiveDraftAgentProfile(agentProfiles, metadata),
     [agentProfiles, metadata],
   );
-  // A `/new` launch's Bot owns the draft until the user picks one. The ref reads the
-  // latest metadata inside the seeding effects without re-running them on every change.
+  // A `/new` launch's Bot owns the draft until the user picks a Bot. The claim remembers that
+  // this launch already seeded its Bot, so the effect can run on every catalog change without
+  // undoing the model, provider, mode or thinking the user chose. A different launch Bot is a
+  // new launch, and gets a claim of its own.
   const initialBotId = normalizeInitialBotId(composerOptions?.initialBotId);
-  const initialBotIdRef = useRef(initialBotId);
-  initialBotIdRef.current = initialBotId;
+  const launchBotClaimRef = useRef<{ botId: string | null; claim: LaunchBotClaim } | null>(null);
+  if (launchBotClaimRef.current?.botId !== initialBotId) {
+    launchBotClaimRef.current = { botId: initialBotId, claim: openLaunchBotClaim(initialBotId) };
+  }
+  const launchBotClaim = launchBotClaimRef.current.claim;
   const metadataProfileId =
     typeof metadata.agentProfileId === "string" ? metadata.agentProfileId : null;
 
   useEffect(() => {
-    // The launch's Bot seeds only an untouched draft. Seeding on every metadata change
-    // would undo the user's own model, provider or Bot choice, so the effect reacts to
-    // the catalog and the profiles alone.
-    if (typeof metadata.agentProfileId === "string" || agentProfiles === null) {
+    // The launch names a Bot: seed it once, whatever an earlier visit left in the shared draft.
+    if (
+      seedLaunchBot({
+        claim: launchBotClaim,
+        profiles: agentProfiles,
+        form: formState,
+        applyProfileOptions,
+        setMetadata,
+      })
+    ) {
       return;
     }
-    const botId = initialBotIdRef.current;
-    const profile = botId ? agentProfiles.find((entry) => entry.id === botId) : undefined;
-    if (profile) {
-      const seed = buildInitialBotSeed({ botId: profile.id, profile });
-      formState.applyProfileFromUser(
-        materializeAgentProfile({ ...profile, model: seed.modelId ?? "" }),
-      );
-      applyProfileOptions({ provider: seed.provider, options: seed.options });
-      setMetadata(seed.metadata);
+    // The launch names no Bot: an unset draft defaults to the bundled Video Studio Bot.
+    if (initialBotId !== null || agentProfiles === null) {
       return;
     }
-    // No launch Bot: an unset draft defaults to the bundled Video Studio Bot.
-    const hasProfiles = agentProfiles.length > 0;
-    const videoBot =
-      hasProfiles && !botId
-        ? agentProfiles.find((entry) => entry.id === BUILTIN_VIDEO_BOT_ID)
-        : undefined;
+    if (typeof metadata.agentProfileId === "string") {
+      return;
+    }
+    const videoBot = agentProfiles.find((entry) => entry.id === BUILTIN_VIDEO_BOT_ID);
     if (!videoBot) {
       return;
     }
@@ -361,7 +368,15 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
     if (active) {
       setMetadata(buildDraftAgentProfileMetadata(active));
     }
-  }, [agentProfiles, applyProfileOptions, formState, metadata.agentProfileId, setMetadata]);
+  }, [
+    agentProfiles,
+    applyProfileOptions,
+    formState,
+    initialBotId,
+    launchBotClaim,
+    metadata.agentProfileId,
+    setMetadata,
+  ]);
 
   useEffect(() => {
     // A Bot the user picks after mount keeps the draft's options in step with that Bot.
@@ -387,9 +402,9 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
   );
   const clearDraftAgentProfile = useCallback(() => {
     // The user picked General: the launch's Bot must not claim the draft again.
-    initialBotIdRef.current = null;
+    launchBotClaim.clear();
     setMetadata({ agentProfileId: GENERAL_BOT_ID, botSkills: null });
-  }, [setMetadata]);
+  }, [launchBotClaim, setMetadata]);
   const setDraftThinking = useCallback(
     (thinkingOptionId: string) =>
       formState.setThinkingOptionFromUser(thinkingOptionId, retainLegacyUltracode()),
@@ -442,8 +457,6 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
         onApplyAgentProfile: applyDraftAgentProfile,
         onClearAgentProfile: clearDraftAgentProfile,
         selectedAgentProfileId: activeAgentProfile?.id ?? null,
-        shouldRecordAgentProfileUserSelection:
-          typeof metadata.agentProfileId === "string" && activeAgentProfile !== null,
         context: composerOptions.context ?? "draft",
         metadata,
         onSetMetadata: setMetadata,
