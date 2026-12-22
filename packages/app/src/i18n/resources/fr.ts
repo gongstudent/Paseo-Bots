@@ -1377,6 +1377,24 @@ export const fr: TranslationResources = {
         subagent: "Sous-agent",
         expandSubagents: "Développer les sous-agents",
         collapseSubagents: "Réduire les sous-agents",
+        deleteSession: "Supprimer la conversation",
+        deleteSessionTitle: "Supprimer la conversation ?",
+        deleteSessionMessage:
+          "Supprimer définitivement « {{title}} » ? Son historique sera supprimé.",
+        deleteSessionSubagentsWarning:
+          "Cela supprime également {{count}} session(s) de sous-agents imbriquées.",
+        deleteSessionSuccess: "Conversation supprimée",
+        deleteSessionFailed: "Impossible de supprimer la conversation",
+        deleteWorkspace: "Supprimer l’espace de travail",
+        deleteWorkspaceTitle: "Supprimer l’espace de travail ?",
+        deleteWorkspaceSuccess: "Espace de travail supprimé",
+        deleteNoProjectTitle: "Supprimer les conversations sans projet ?",
+        deleteNoProjectMessage:
+          "Supprimer définitivement {{count}} conversation(s) sous « {{botName}} » ?",
+        deleteSessionsPartialFailed:
+          "Impossible de supprimer {{failed}} sur {{total}} conversation(s).",
+        localFilesUntouched: "Les fichiers sur le disque ne seront pas modifiés.",
+        confirmDelete: "Supprimer",
       },
       failed: "Impossible de charger la vue de la barre latérale.",
       useDefault: "Utiliser la vue par défaut",

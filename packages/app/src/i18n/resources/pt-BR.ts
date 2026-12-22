@@ -1374,6 +1374,23 @@ export const ptBR: TranslationResources = {
         subagent: "Subagente",
         expandSubagents: "Expandir subagentes",
         collapseSubagents: "Recolher subagentes",
+        deleteSession: "Excluir conversa",
+        deleteSessionTitle: "Excluir conversa?",
+        deleteSessionMessage:
+          'Excluir permanentemente "{{title}}"? O histórico da conversa será removido.',
+        deleteSessionSubagentsWarning:
+          "Isso também remove {{count}} sessão(ões) de subagentes aninhadas.",
+        deleteSessionSuccess: "Conversa excluída",
+        deleteSessionFailed: "Não foi possível excluir a conversa",
+        deleteWorkspace: "Excluir espaço de trabalho",
+        deleteWorkspaceTitle: "Excluir espaço de trabalho?",
+        deleteWorkspaceSuccess: "Espaço de trabalho excluído",
+        deleteNoProjectTitle: "Excluir conversas sem projeto?",
+        deleteNoProjectMessage: 'Excluir permanentemente {{count}} conversa(s) em "{{botName}}"?',
+        deleteSessionsPartialFailed:
+          "Não foi possível excluir {{failed}} de {{total}} conversa(s).",
+        localFilesUntouched: "Os arquivos no disco não serão alterados.",
+        confirmDelete: "Excluir",
       },
       failed: "Não foi possível carregar a visualização da barra lateral.",
       useDefault: "Usar visualização padrão",

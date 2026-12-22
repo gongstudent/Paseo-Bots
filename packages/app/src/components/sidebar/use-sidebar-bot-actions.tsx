@@ -6,6 +6,7 @@ import { BotHandoffModal } from "@/agent-profiles/settings/bot-handoff-modal";
 import { BotImportModal } from "@/agent-profiles/settings/bot-import-modal";
 import { BotMemoryModal } from "@/agent-profiles/settings/bot-memory-modal";
 import { BotTriggersModal } from "@/agent-profiles/settings/bot-triggers-modal";
+import { SidebarDeleteConfirmModal } from "./sidebar-delete-confirm-modal";
 import { useSessionStore } from "@/stores/session-store";
 import { buildSchedulesRoute } from "@/utils/host-routes";
 import type { BotSidebarAction } from "./bot-tree/bot-sidebar-tree";
@@ -86,6 +87,14 @@ export function useSidebarBotActions(input: SidebarBotActionsInput) {
           sourceBotId={typeof handoffSourceBotId === "string" ? handoffSourceBotId : undefined}
           bots={input.profiles ?? EMPTY_BOTS}
           onClose={closeBotAction}
+        />
+      ) : null}
+      {botAction?.type === "delete-agent" || botAction?.type === "delete-project" ? (
+        <SidebarDeleteConfirmModal
+          target={botAction}
+          fallbackServerId={input.serverId}
+          onClose={closeBotAction}
+          onDeleted={closeSidebar}
         />
       ) : null}
     </>

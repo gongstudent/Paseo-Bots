@@ -14,6 +14,7 @@ import Sparkles from "lucide-react-native/icons/sparkles";
 import ImportIcon from "lucide-react-native/icons/import";
 import Brain from "lucide-react-native/icons/brain";
 import Send from "lucide-react-native/icons/send";
+import Trash2 from "lucide-react-native/icons/trash-2";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -75,7 +76,9 @@ export type BotSidebarAction =
   | {
       type: "handoff";
       source: { serverId: string; agentId: string; workspaceId: string };
-    };
+    }
+  | { type: "delete-agent"; agent: BotSidebarTreeAgentNode }
+  | { type: "delete-project"; bot: AgentProfile; project: BotSidebarTreeProjectNode };
 
 interface BotRowToggleProps {
   bot: BotSidebarTreeBotNode;
@@ -630,6 +633,9 @@ function ProjectTrailing({
       ...(project.projectId ? { projectId: project.projectId, projectName: project.name } : {}),
     });
   }, [bot.bot, onBotAction, project.name, project.projectId]);
+  const handleDeleteProject = useCallback(() => {
+    onBotAction({ type: "delete-project", bot: bot.bot, project });
+  }, [bot.bot, onBotAction, project]);
   return (
     <>
       <View style={[styles.projectAction, !actionsVisible && styles.hiddenActions]}>
@@ -643,6 +649,12 @@ function ProjectTrailing({
           icon={Brain}
           testID={`sidebar-bot-project-memory-${bot.id}-${project.key}`}
           onPress={handleMemory}
+        />
+        <IconAction
+          label={t("sidebar.view.bots.deleteWorkspace")}
+          icon={Trash2}
+          testID={`sidebar-bot-project-delete-${bot.id}-${project.key}`}
+          onPress={handleDeleteProject}
         />
       </View>
       <View style={styles.projectTrailing}>
@@ -723,6 +735,11 @@ function AgentSection({
   onBotAction: BotSidebarTreeProps["onBotAction"];
 }) {
   const { t } = useTranslation();
+  const revealsWithoutHover = useRevealsWithoutHover();
+  const [isHovered, setIsHovered] = useState(false);
+  const handlePointerEnter = useCallback(() => setIsHovered(true), []);
+  const handlePointerLeave = useCallback(() => setIsHovered(false), []);
+  const actionsVisible = isHovered || revealsWithoutHover;
   const toggleAgent = useBotTreeExpandStore((state) => state.toggleAgent);
   const handleToggle = useCallback(
     () => toggleAgent(agentExpandKey(botId, projectKey, agent.key)),
@@ -740,19 +757,37 @@ function AgentSection({
       }),
     [agent.agentId, agent.serverId, agent.workspaceId, onBotAction],
   );
+  const handleDeleteAgent = useCallback(
+    () => onBotAction({ type: "delete-agent", agent }),
+    [agent, onBotAction],
+  );
   return (
     <View style={styles.agentBlock}>
-      <View style={[styles.agentRow, active && styles.activeRow]}>
-        <AgentRowToggle agent={agent} active={active} onBeforeNavigate={onBeforeNavigate} />
-        <IconAction
-          label={t("botEnhancements.handoff.action")}
-          icon={Send}
-          testID={`sidebar-bot-agent-handoff-${agent.agentId}`}
-          onPress={handleHandoff}
-        />
-        {agent.subagents.length > 0 ? (
-          <AgentDisclosureAction expanded={expanded} onToggle={handleToggle} />
-        ) : null}
+      <View
+        style={styles.outerRow}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
+      >
+        <View style={[styles.agentRow, active && styles.activeRow]}>
+          <AgentRowToggle agent={agent} active={active} onBeforeNavigate={onBeforeNavigate} />
+          <View style={[styles.agentActions, !actionsVisible && styles.hiddenActions]}>
+            <IconAction
+              label={t("botEnhancements.handoff.action")}
+              icon={Send}
+              testID={`sidebar-bot-agent-handoff-${agent.agentId}`}
+              onPress={handleHandoff}
+            />
+            <IconAction
+              label={t("sidebar.view.bots.deleteSession")}
+              icon={Trash2}
+              testID={`sidebar-bot-agent-delete-${agent.agentId}`}
+              onPress={handleDeleteAgent}
+            />
+          </View>
+          {agent.subagents.length > 0 ? (
+            <AgentDisclosureAction expanded={expanded} onToggle={handleToggle} />
+          ) : null}
+        </View>
       </View>
       {expanded
         ? agent.subagents.map((subagent) => (
@@ -1088,7 +1123,18 @@ const styles = StyleSheet.create((theme) => ({
     marginRight: theme.spacing[1],
   },
   count: { color: theme.colors.foregroundExtraMuted, fontSize: theme.fontSize.sm },
-  projectAction: { marginRight: theme.spacing[1] },
+  projectAction: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginRight: theme.spacing[1],
+    gap: theme.spacing[0.5],
+  },
+  agentActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginRight: theme.spacing[0.5],
+    gap: theme.spacing[0.5],
+  },
   agentBlock: { marginLeft: theme.spacing[4] },
   agentRow: {
     minHeight: 34,

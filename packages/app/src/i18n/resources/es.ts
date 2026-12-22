@@ -1384,6 +1384,24 @@ export const es: TranslationResources = {
         subagent: "Subagente",
         expandSubagents: "Expandir subagentes",
         collapseSubagents: "Contraer subagentes",
+        deleteSession: "Eliminar conversación",
+        deleteSessionTitle: "¿Eliminar conversación?",
+        deleteSessionMessage:
+          '¿Eliminar permanentemente "{{title}}"? Se borrará su historial de conversación.',
+        deleteSessionSubagentsWarning:
+          "Esto también elimina {{count}} sesión(es) de subagentes anidadas.",
+        deleteSessionSuccess: "Conversación eliminada",
+        deleteSessionFailed: "No se pudo eliminar la conversación",
+        deleteWorkspace: "Eliminar espacio de trabajo",
+        deleteWorkspaceTitle: "¿Eliminar espacio de trabajo?",
+        deleteWorkspaceSuccess: "Espacio de trabajo eliminado",
+        deleteNoProjectTitle: "¿Eliminar conversaciones sin proyecto?",
+        deleteNoProjectMessage:
+          '¿Eliminar permanentemente {{count}} conversación(es) en "{{botName}}"?',
+        deleteSessionsPartialFailed:
+          "No se pudieron eliminar {{failed}} de {{total}} conversación(es).",
+        localFilesUntouched: "Los archivos en disco no se modificarán.",
+        confirmDelete: "Eliminar",
       },
       failed: "No se pudo cargar la vista de la barra lateral.",
       useDefault: "Usar vista predeterminada",
