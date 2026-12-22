@@ -164,6 +164,7 @@ import { isPaseoToolPolicyEnabled, mergePaseoToolPolicies } from "./paseo-tool-p
 import {
   appendBotSkillsPrompt,
   applyBotToolGroupsPolicy,
+  buildBotMemoryWriteGuidance,
   buildBotProjectMemoryPrompt,
   buildBotSkillsPrompt,
   buildDelegationGuidance,
@@ -9475,6 +9476,13 @@ export class AgentManager {
         appended,
         await this.buildBotMemoryPrompt(botProfile, {
           workspaceId: delegation.workspaceId,
+          appendSystemPrompt: appended,
+        }),
+      );
+      appended = appendBotSkillsPrompt(
+        appended,
+        buildBotMemoryWriteGuidance({
+          profile: botProfile,
           appendSystemPrompt: appended,
         }),
       );

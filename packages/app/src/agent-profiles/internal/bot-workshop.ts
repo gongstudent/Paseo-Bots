@@ -165,6 +165,15 @@ export interface SopProposal {
   proposed: Partial<Record<SopField, string>>;
 }
 
+export interface MemoryProposal {
+  botId: string;
+  botName?: string;
+  projectId: string | null;
+  summary: string;
+  current: string;
+  proposed: string;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -244,6 +253,67 @@ export function sopApplyInput(proposal: SopProposal) {
     botId: proposal.botId,
     ...proposal.proposed,
     summary: proposal.summary,
+  };
+}
+
+export function isMemoryProposalTool(toolName: string): boolean {
+  const trimmed = toolName.trim();
+  return (
+    trimmed === "propose_bot_memory_update" ||
+    trimmed.endsWith("__propose_bot_memory_update") ||
+    trimmed.endsWith(".propose_bot_memory_update")
+  );
+}
+
+export function parseMemoryProposal(
+  toolName: string,
+  input: unknown,
+  output: unknown,
+): MemoryProposal | null {
+  if (!isMemoryProposalTool(toolName)) return null;
+  const candidates = [output, input].flatMap((value) => {
+    const parsed = parseJson(value);
+    if (!isRecord(parsed)) return [];
+    const nested = [parsed.structuredContent, parsed.result, parsed.output, parsed];
+    return nested.flatMap((candidate) => {
+      const unwrapped = parseJson(candidate);
+      return isRecord(unwrapped) && typeof unwrapped.content === "string"
+        ? [unwrapped, parseJson(unwrapped.content)]
+        : [unwrapped];
+    });
+  });
+  for (const candidate of candidates) {
+    if (!isRecord(candidate)) continue;
+    if (
+      typeof candidate.botId !== "string" ||
+      typeof candidate.summary !== "string" ||
+      candidate.requiresUserApproval !== true ||
+      typeof candidate.current !== "string" ||
+      typeof candidate.proposed !== "string"
+    ) {
+      continue;
+    }
+    const projectId =
+      typeof candidate.projectId === "string" || candidate.projectId === null
+        ? candidate.projectId
+        : null;
+    return {
+      botId: candidate.botId,
+      ...(typeof candidate.botName === "string" ? { botName: candidate.botName } : {}),
+      projectId,
+      summary: candidate.summary,
+      current: candidate.current,
+      proposed: candidate.proposed,
+    };
+  }
+  return null;
+}
+
+export function memoryApplyInput(proposal: MemoryProposal) {
+  return {
+    botId: proposal.botId,
+    content: proposal.proposed,
+    ...(proposal.projectId ? { projectId: proposal.projectId } : {}),
   };
 }
 

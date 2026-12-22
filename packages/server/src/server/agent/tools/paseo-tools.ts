@@ -4430,33 +4430,55 @@ function createToolCatalog(
     );
 
     registerTool(
-      "save_bot_project_memory",
+      "propose_bot_memory_update",
       {
-        title: "Save bot project memory",
+        title: "Propose bot project memory update",
         description:
-          "Save or replace this Bot's memory for the current project with markdown notes for " +
-          "future sessions of this Bot in this project. Keep it short, factual, and specific; " +
-          "drop anything the next session does not need.",
+          "Propose saving or replacing this Bot's memory for the current project. Call this " +
+          "only at the end of a conversation or when wrapping up a task if durable, reusable " +
+          "learnings emerged (user preferences, project conventions, pitfalls, or key decisions). " +
+          "Do not interrupt mid-task. Returns a structured proposal for the user to approve or " +
+          "dismiss in chat; nothing is written until the user confirms.",
         inputSchema: {
           content: z
             .string()
+            .trim()
             .min(1, "content is required")
-            .max(64_000, "content must be 64000 characters or fewer"),
+            .max(64_000, "content must be 64000 characters or fewer")
+            .describe("Complete replacement markdown memory, merged with existing notes."),
+          summary: z
+            .string()
+            .trim()
+            .min(1, "summary is required")
+            .describe("One sentence explaining what should be saved to memory and why."),
         },
         outputSchema: {
-          saved: z.boolean(),
+          botId: z.string(),
+          botName: z.string().optional(),
           projectId: z.string().nullable(),
-          updatedAt: z.string(),
+          summary: z.string(),
+          requiresUserApproval: z.boolean(),
+          current: z.string(),
+          proposed: z.string(),
         },
       },
-      async ({ content }: { content: string }) => {
-        requireCallerBotProfile();
+      async ({ content, summary }: { content: string; summary: string }) => {
+        const profile = requireCallerBotProfile();
         if (!callerAgentId) throw new PaseoToolInputError("No caller agent");
         const memory = requireBotMemory();
-        const { projectId, updatedAt } = await memory.writeMemory(callerAgentId, content);
+        const { content: rawCurrent, projectId } = await memory.readMemory(callerAgentId);
+        const current = rawCurrent.replace(/^<!-- paseo-updated-at:.*? -->\r?\n?/m, "").trim();
         return {
           content: [],
-          structuredContent: ensureValidJson({ saved: true, projectId, updatedAt }),
+          structuredContent: ensureValidJson({
+            botId: profile.id,
+            botName: profile.name,
+            projectId,
+            summary,
+            requiresUserApproval: true,
+            current,
+            proposed: content,
+          }),
         };
       },
     );

@@ -26,6 +26,9 @@ export const BOT_SKILLS_PROMPT_MARKER = "[Paseo Bot Built-in Skills]";
 /** Marks the Bot project-memory prompt, so a re-open or resume never appends it twice. */
 export const BOT_PROJECT_MEMORY_MARKER = "[Bot Project Memory]";
 
+/** Marks the Bot project-memory write rules, so a re-open or resume never appends them twice. */
+export const BOT_MEMORY_WRITE_RULES_MARKER = "[Bot Project Memory Write Rules]";
+
 const BOT_PROMPT_END_MARKER = "[/Paseo Bot Built-in Skills]";
 
 const HOST_SKILL_RULE =
@@ -422,6 +425,32 @@ export function buildBotProjectMemoryPrompt(input: BotProjectMemoryPromptInput):
 /** Strips the persisted update stamp so an injected prompt carries only the memory body. */
 export function stripMemoryStamp(content: string): string {
   return content.replace(/^<!-- paseo-updated-at:.*? -->\r?\n?/m, "");
+}
+
+export interface BotMemoryWriteGuidanceInput {
+  profile: AgentProfile | null | undefined;
+  appendSystemPrompt?: readonly string[];
+}
+
+/**
+ * Rules telling an active Bot session to ask before writing project memory, and to propose
+ * updates only at the end of a conversation or task. Returns `null` when memory is disabled
+ * or the rules were already injected.
+ */
+export function buildBotMemoryWriteGuidance(input: BotMemoryWriteGuidanceInput): string | null {
+  const { profile } = input;
+  if (!profile || profile.projectMemoryEnabled === false) return null;
+  if (input.appendSystemPrompt?.some((entry) => entry.includes(BOT_MEMORY_WRITE_RULES_MARKER))) {
+    return null;
+  }
+  return [
+    BOT_MEMORY_WRITE_RULES_MARKER,
+    "",
+    "Never write or overwrite Bot project memory silently.",
+    "Only at the end of a conversation or when wrapping up a task (not mid-task), evaluate whether durable, reusable knowledge emerged (user preferences, project conventions, pitfalls, or key decisions).",
+    "If so, call `propose_bot_memory_update` with a one-sentence `summary` and the complete merged markdown `content` so the user can review and confirm saving it in chat.",
+    "Keep proposed notes short, factual, and free of transient task details. If nothing durable emerged, do not call the tool.",
+  ].join("\n");
 }
 
 export interface BotContextPreviewInput {

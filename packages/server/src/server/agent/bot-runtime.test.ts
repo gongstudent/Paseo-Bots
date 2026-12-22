@@ -8,6 +8,8 @@ import {
   BOT_SKILLS_METADATA_KEY,
   BOT_SKILLS_PROMPT_MARKER,
   botPromptMarker,
+  BOT_MEMORY_WRITE_RULES_MARKER,
+  buildBotMemoryWriteGuidance,
   buildBotContextPreview,
   buildBotProjectMemoryPrompt,
   buildBotSkillsPrompt,
@@ -181,7 +183,7 @@ describe("applyBotToolGroupsPolicy", () => {
     const memoryBot: AgentProfile = { ...customBot, toolGroups: ["orchestration"] };
     const enabled = applyBotToolGroupsPolicy({ basePolicy: undefined, profile: memoryBot })!;
     expect(isPaseoToolEnabled(enabled, "read_bot_project_memory")).toBe(true);
-    expect(isPaseoToolEnabled(enabled, "save_bot_project_memory")).toBe(true);
+    expect(isPaseoToolEnabled(enabled, "propose_bot_memory_update")).toBe(true);
     expect(isPaseoToolEnabled(enabled, "propose_bot_sop_update")).toBe(true);
     expect(isPaseoToolEnabled(enabled, "create_agent")).toBe(true);
     expect(isPaseoToolEnabled(enabled, "list_bots")).toBe(false);
@@ -191,7 +193,7 @@ describe("applyBotToolGroupsPolicy", () => {
       profile: { ...memoryBot, projectMemoryEnabled: false },
     })!;
     expect(isPaseoToolEnabled(memoryDisabled, "read_bot_project_memory")).toBe(false);
-    expect(isPaseoToolEnabled(memoryDisabled, "save_bot_project_memory")).toBe(false);
+    expect(isPaseoToolEnabled(memoryDisabled, "propose_bot_memory_update")).toBe(false);
     expect(isPaseoToolEnabled(memoryDisabled, "propose_bot_sop_update")).toBe(true);
 
     const locked = applyBotToolGroupsPolicy({
@@ -468,6 +470,20 @@ describe("buildBotProjectMemoryPrompt", () => {
     expect(
       buildBotProjectMemoryPrompt({ memory: "Notes", appendSystemPrompt: [first] }),
     ).toBeNull();
+  });
+
+  test("injects end-of-conversation write rules when memory is enabled", () => {
+    const prompt = buildBotMemoryWriteGuidance({ profile: customBot })!;
+    expect(prompt.startsWith(BOT_MEMORY_WRITE_RULES_MARKER)).toBe(true);
+    expect(prompt).toContain("end of a conversation");
+    expect(prompt).toContain("propose_bot_memory_update");
+    expect(
+      buildBotMemoryWriteGuidance({ profile: customBot, appendSystemPrompt: [prompt] }),
+    ).toBeNull();
+    expect(
+      buildBotMemoryWriteGuidance({ profile: { ...customBot, projectMemoryEnabled: false } }),
+    ).toBeNull();
+    expect(buildBotMemoryWriteGuidance({ profile: null })).toBeNull();
   });
 });
 

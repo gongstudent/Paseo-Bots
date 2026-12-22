@@ -1,12 +1,13 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useAgentProfiles } from "@/agent-profiles";
 import { getBotApi } from "@/agent-profiles/internal/bot-api";
-import { parseSopProposal } from "@/agent-profiles/internal/bot-workshop";
+import { parseMemoryProposal, parseSopProposal } from "@/agent-profiles/internal/bot-workshop";
 import { BotSaveRuleModal } from "@/agent-profiles/settings/bot-save-rule-modal";
 import { useHostFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";
 import { useWorkspace } from "@/stores/session-store-hooks";
 import type { AgentToolCallData } from "@/types/stream";
+import { BotMemoryProposalCard } from "./bot-memory-proposal-card";
 import { BotSopProposalCard } from "./bot-sop-proposal-card";
 
 interface BotStreamEnhancementsInput {
@@ -54,6 +55,17 @@ export function useBotStreamEnhancements(input: BotStreamEnhancementsInput) {
     [botApi, supportsBotEnhancements],
   );
 
+  const renderMemoryProposal = useCallback(
+    (data: AgentToolCallData): ReactNode => {
+      if (!supportsBotEnhancements || !botApi || data.detail.type !== "unknown") {
+        return null;
+      }
+      const proposal = parseMemoryProposal(data.name, data.detail.input, data.detail.output);
+      return proposal ? <BotMemoryProposalCard proposal={proposal} api={botApi} /> : null;
+    },
+    [botApi, supportsBotEnhancements],
+  );
+
   const saveRuleModal = streamBot ? (
     <BotSaveRuleModal
       serverId={input.serverId}
@@ -67,6 +79,7 @@ export function useBotStreamEnhancements(input: BotStreamEnhancementsInput) {
   return {
     canSaveRule,
     openSaveRule: saveRule.openSaveRule,
+    renderMemoryProposal,
     renderSopProposal,
     saveRuleModal,
   };

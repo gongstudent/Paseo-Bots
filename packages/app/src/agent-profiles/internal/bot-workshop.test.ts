@@ -10,7 +10,9 @@ import {
   botExportFilename,
   DIFF_FIELDS,
   diffBotProfiles,
+  memoryApplyInput,
   parseBotFile,
+  parseMemoryProposal,
   parseSopProposal,
   serializeBotFile,
   sopApplyInput,
@@ -148,5 +150,43 @@ describe("Bot workshop helpers", () => {
     expect(appendRule("", "  Run tests  ")).toBe("Run tests");
     expect(appendRule("Existing\n", "Run tests")).toBe("Existing\n\nRun tests");
     expect(appendRule("Existing", "  ")).toBe("Existing");
+  });
+
+  it("parses memory update proposals only when user approval is required", () => {
+    const payload = {
+      botId: "release",
+      botName: "Release Bot",
+      projectId: "prj_1",
+      summary: "Remember pnpm convention",
+      requiresUserApproval: true,
+      current: "Old notes",
+      proposed: "Old notes\n- Use pnpm",
+    };
+    const proposal = parseMemoryProposal(
+      "paseo__propose_bot_memory_update",
+      {},
+      { structuredContent: payload },
+    );
+    expect(proposal).toEqual({
+      botId: "release",
+      botName: "Release Bot",
+      projectId: "prj_1",
+      summary: "Remember pnpm convention",
+      current: "Old notes",
+      proposed: "Old notes\n- Use pnpm",
+    });
+    expect(proposal && memoryApplyInput(proposal)).toEqual({
+      botId: "release",
+      projectId: "prj_1",
+      content: "Old notes\n- Use pnpm",
+    });
+    expect(
+      parseMemoryProposal(
+        "propose_bot_memory_update",
+        { ...payload, requiresUserApproval: false },
+        null,
+      ),
+    ).toBeNull();
+    expect(parseMemoryProposal("other_tool", payload, undefined)).toBeNull();
   });
 });

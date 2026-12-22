@@ -65,10 +65,10 @@ export const BUILTIN_TOOL_METADATA = {
     scope: "agent",
     permission: "workspace.read",
   },
-  save_bot_project_memory: {
+  propose_bot_memory_update: {
     group: "botMemory",
     scope: "agent",
-    permission: "workspace.write",
+    permission: "workspace.read",
   },
   propose_bot_sop_update: { group: "botSession", scope: "agent", permission: "workspace.read" },
 

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { AgentProfile } from "@getpaseo/protocol/agent-profile";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Clock from "lucide-react-native/icons/clock";
 import Eye from "lucide-react-native/icons/eye";
 import Folder from "lucide-react-native/icons/folder";
 import Lock from "lucide-react-native/icons/lock";
@@ -383,7 +384,7 @@ function BotActions({
       />
       <IconAction
         label={t("botEnhancements.triggers.title")}
-        icon={Settings2}
+        icon={Clock}
         testID={`sidebar-bot-triggers-${bot.id}`}
         onPress={handleTriggers}
       />

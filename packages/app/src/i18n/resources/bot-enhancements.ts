@@ -124,6 +124,11 @@ const en = {
     saved: "Project memory saved",
     loadError: "Unable to load project memory",
     saveError: "Unable to save project memory",
+    proposalTitle: "Save this to memory?",
+    proposalApply: "Save to memory",
+    proposalApplied: "Saved to project memory",
+    proposalDismiss: "Skip",
+    proposalError: "Unable to save this memory update",
   },
   sop: {
     title: "SOP update proposed",
@@ -365,6 +370,11 @@ const zhCN = {
     saved: "项目记忆已保存",
     loadError: "无法加载项目记忆",
     saveError: "无法保存项目记忆",
+    proposalTitle: "是否写入 Bot 记忆？",
+    proposalApply: "写入记忆",
+    proposalApplied: "已写入项目记忆",
+    proposalDismiss: "忽略",
+    proposalError: "无法写入此记忆更新",
   },
   sop: {
     title: "已提出 SOP 更新",

@@ -9,9 +9,11 @@ import type {
 import {
   appendRule,
   botFileParseErrorCode,
+  memoryApplyInput,
   parseBotFile,
   sopApplyInput,
   type BotImportErrorCode,
+  type MemoryProposal,
   type SopProposal,
 } from "./bot-workshop";
 
@@ -376,6 +378,51 @@ export function createSopProposalController(input: {
         const result = await input.api.sop.apply(sopApplyInput(input.proposal));
         if (result.error || !result.bot) throw new Error(result.error ?? "Apply failed");
         input.onApplied?.(result.bot);
+        store.publish({ status: "success", dismissed: false, error: null, errorCode: null });
+        return true;
+      } catch (error) {
+        store.publish({
+          status: "error",
+          dismissed: false,
+          error: errorMessage(error),
+          errorCode: "apply",
+        });
+        return false;
+      }
+    },
+  };
+}
+
+export interface MemoryProposalState {
+  status: OperationStatus;
+  dismissed: boolean;
+  error: string | null;
+  errorCode: "apply" | null;
+}
+
+export function createMemoryProposalController(input: {
+  proposal: MemoryProposal;
+  api: Pick<PaseoBotActions, "memory">;
+}) {
+  const store = createStore<MemoryProposalState>({
+    status: "idle",
+    dismissed: false,
+    error: null,
+    errorCode: null,
+  });
+  return {
+    getState: store.getState,
+    subscribe: store.subscribe,
+    close: store.close,
+    dismiss() {
+      store.publish({ status: "success", dismissed: true, error: null, errorCode: null });
+    },
+    async apply() {
+      if (store.getState().status === "pending") return false;
+      store.publish({ status: "pending", dismissed: false, error: null, errorCode: null });
+      try {
+        const result = await input.api.memory.set(memoryApplyInput(input.proposal));
+        if (result.error || !result.ok) throw new Error(result.error ?? "Save failed");
         store.publish({ status: "success", dismissed: false, error: null, errorCode: null });
         return true;
       } catch (error) {

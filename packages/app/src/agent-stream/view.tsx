@@ -485,7 +485,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
       workspaceId: context.workspaceId,
       readOnly,
     });
-    const { canSaveRule, openSaveRule, renderSopProposal } = botEnhancements;
+    const { canSaveRule, openSaveRule, renderMemoryProposal, renderSopProposal } = botEnhancements;
     const sessionStreamHead = useSessionStore((state) =>
       state.sessions[resolvedServerId]?.agentStreamHead?.get(agentId),
     );
@@ -899,6 +899,11 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
             return sopProposal;
           }
 
+          const memoryProposal = renderMemoryProposal(data);
+          if (memoryProposal) {
+            return memoryProposal;
+          }
+
           if (
             data.name === "speak" &&
             data.detail.type === "unknown" &&
@@ -953,6 +958,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
       [
         agentId,
         context.cwd,
+        renderMemoryProposal,
         renderSopProposal,
         resolvedServerId,
         setInlineDetailsExpanded,

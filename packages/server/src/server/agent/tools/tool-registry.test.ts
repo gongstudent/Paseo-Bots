@@ -614,11 +614,12 @@ describe("Bot session tools", () => {
     const { catalog } = botSessionCatalog();
     for (const name of [
       "read_bot_project_memory",
-      "save_bot_project_memory",
+      "propose_bot_memory_update",
       "propose_bot_sop_update",
     ]) {
       expect(catalog.getTool(name)).toMatchObject({ scope: "agent" });
     }
+    expect(catalog.getTool("save_bot_project_memory")).toBeUndefined();
     expect(catalog.getTool("spawn_bot_worker")).toMatchObject({
       group: "orchestration",
       scope: "agent",
@@ -629,7 +630,7 @@ describe("Bot session tools", () => {
   test("hides the memory tools when the Bot disables project memory", () => {
     const { catalog } = botSessionCatalog({ profile: { ...docsBot, projectMemoryEnabled: false } });
     expect(catalog.getTool("read_bot_project_memory")).toBeUndefined();
-    expect(catalog.getTool("save_bot_project_memory")).toBeUndefined();
+    expect(catalog.getTool("propose_bot_memory_update")).toBeUndefined();
     expect(catalog.getTool("propose_bot_sop_update")).toBeDefined();
   });
 
@@ -653,19 +654,22 @@ describe("Bot session tools", () => {
     });
   });
 
-  test("save_bot_project_memory writes through the memory port", async () => {
+  test("propose_bot_memory_update returns a proposal without writing memory", async () => {
     const { catalog, memoryWrites } = botSessionCatalog();
-    const result = await catalog.executeTool("save_bot_project_memory", {
+    const result = await catalog.executeTool("propose_bot_memory_update", {
       content: "# Style\nShort sentences.",
+      summary: "Save the writing style preference",
     });
-    expect(result.structuredContent).toMatchObject({
-      saved: true,
+    expect(result.structuredContent).toEqual({
+      botId: "docs-bot",
+      botName: "Docs Writer",
       projectId: "prj_1",
-      updatedAt: "2026-12-19T00:00:00.000Z",
+      summary: "Save the writing style preference",
+      requiresUserApproval: true,
+      current: "Saved notes.",
+      proposed: "# Style\nShort sentences.",
     });
-    expect(memoryWrites).toEqual([
-      { botId: "docs-bot", projectId: "prj_1", content: "# Style\nShort sentences." },
-    ]);
+    expect(memoryWrites).toEqual([]);
   });
 
   test("propose_bot_sop_update returns the structured proposal without mutating config", async () => {
