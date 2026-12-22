@@ -14,7 +14,7 @@ import Sparkles from "lucide-react-native/icons/sparkles";
 import ImportIcon from "lucide-react-native/icons/import";
 import Brain from "lucide-react-native/icons/brain";
 import Send from "lucide-react-native/icons/send";
-import Trash2 from "lucide-react-native/icons/trash-2";
+import Trash2 from "lucide-react-native/icons/trash";
 import {
   DropdownMenu,
   DropdownMenuContent,
