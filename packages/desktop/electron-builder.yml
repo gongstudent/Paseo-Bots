@@ -41,7 +41,7 @@ extraResources:
 publish:
   provider: github
   owner: gongstudent
-  repo: paseo-video
+  repo: Paseo-Bots
 mac:
   artifactName: "Paseo-${version}-${arch}.${ext}"
   minimumSystemVersion: "13.0.0"

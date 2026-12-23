@@ -10,16 +10,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gongstudent/paseo-video/stargazers">
-    <img src="https://img.shields.io/github/stars/gongstudent/paseo-video?style=flat&logo=github" alt="GitHub stars">
+  <a href="https://github.com/gongstudent/Paseo-Bots/stargazers">
+    <img src="https://img.shields.io/github/stars/gongstudent/Paseo-Bots?style=flat&logo=github" alt="GitHub stars">
   </a>
-  <a href="https://github.com/gongstudent/paseo-video/releases">
-    <img src="https://img.shields.io/github/v/release/gongstudent/paseo-video?style=flat&logo=github" alt="Latest release">
+  <a href="https://github.com/gongstudent/Paseo-Bots/releases">
+    <img src="https://img.shields.io/github/v/release/gongstudent/Paseo-Bots?style=flat&logo=github" alt="Latest release">
   </a>
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/gongstudent/paseo-video/releases">Windows Desktop downloads</a></strong><br>
+  <strong><a href="https://github.com/gongstudent/Paseo-Bots/releases">Windows Desktop downloads</a></strong><br>
   <code>Paseo-Setup-&lt;version&gt;-x64.exe</code> ·
   <code>Paseo-Setup-&lt;version&gt;-arm64.exe</code><br>
   Portable ZIPs: <code>Paseo-Setup-&lt;version&gt;-x64.zip</code> ·
@@ -59,7 +59,7 @@ OpenCode, Pi, GitHub Copilot, Muse Code, and other upstream Paseo providers are 
 
 ### Windows Desktop
 
-1. Open [GitHub Releases](https://github.com/gongstudent/paseo-video/releases).
+1. Open [GitHub Releases](https://github.com/gongstudent/Paseo-Bots/releases).
 2. Download `Paseo-Setup-<version>-x64.exe` for an Intel or AMD Windows PC, or `Paseo-Setup-<version>-arm64.exe` for Windows on Arm.
 3. If you prefer not to install, download the matching `Paseo-Setup-<version>-x64.zip` or `Paseo-Setup-<version>-arm64.zip` and extract it.
 4. Install at least one supported agent CLI and sign in. Then open Paseo Bots and choose a Bot.

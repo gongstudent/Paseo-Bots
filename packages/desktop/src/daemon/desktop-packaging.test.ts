@@ -156,11 +156,11 @@ describe("desktop packaging", () => {
     expect(config).not.toContain("from: ../../skills");
   });
 
-  it("publishes releases to the Paseo Video repository", () => {
+  it("publishes releases to the Paseo Bots repository", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
     expect(config).toContain("owner: gongstudent");
-    expect(config).toContain("repo: paseo-video");
+    expect(config).toContain("repo: Paseo-Bots");
   });
 
   it("registers Paseo agent links with the operating system", () => {

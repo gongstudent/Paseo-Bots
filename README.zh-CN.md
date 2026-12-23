@@ -10,16 +10,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gongstudent/paseo-video/stargazers">
-    <img src="https://img.shields.io/github/stars/gongstudent/paseo-video?style=flat&logo=github" alt="GitHub stars">
+  <a href="https://github.com/gongstudent/Paseo-Bots/stargazers">
+    <img src="https://img.shields.io/github/stars/gongstudent/Paseo-Bots?style=flat&logo=github" alt="GitHub stars">
   </a>
-  <a href="https://github.com/gongstudent/paseo-video/releases">
-    <img src="https://img.shields.io/github/v/release/gongstudent/paseo-video?style=flat&logo=github" alt="最新版本">
+  <a href="https://github.com/gongstudent/Paseo-Bots/releases">
+    <img src="https://img.shields.io/github/v/release/gongstudent/Paseo-Bots?style=flat&logo=github" alt="最新版本">
   </a>
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/gongstudent/paseo-video/releases">Windows 桌面版下载</a></strong><br>
+  <strong><a href="https://github.com/gongstudent/Paseo-Bots/releases">Windows 桌面版下载</a></strong><br>
   <code>Paseo-Setup-&lt;version&gt;-x64.exe</code> ·
   <code>Paseo-Setup-&lt;version&gt;-arm64.exe</code><br>
   免安装 ZIP：<code>Paseo-Setup-&lt;version&gt;-x64.zip</code> ·
@@ -59,7 +59,7 @@ Paseo Bots 不声明支持 OpenCode、Pi、GitHub Copilot、Muse Code 或其他�
 
 ### Windows 桌面版
 
-1. 打开 [GitHub Releases](https://github.com/gongstudent/paseo-video/releases)。
+1. 打开 [GitHub Releases](https://github.com/gongstudent/Paseo-Bots/releases)。
 2. Intel 或 AMD Windows 电脑下载 `Paseo-Setup-<version>-x64.exe`，Windows on Arm 下载 `Paseo-Setup-<version>-arm64.exe`。
 3. 如不想安装，可下载对应的 `Paseo-Setup-<version>-x64.zip` 或 `Paseo-Setup-<version>-arm64.zip` 并解压。
 4. 安装至少一种受支持的智能体 CLI 并登录，然后打开 Paseo Bots，选择一个 Bot。
