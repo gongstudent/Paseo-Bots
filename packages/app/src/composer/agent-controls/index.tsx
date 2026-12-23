@@ -119,7 +119,6 @@ import {
   type AgentProfilePicker,
   type AgentProfileSeed,
   type DraftAgentProfileControls,
-  type MaterializedAgentProfile,
 } from "@/agent-profiles";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { resolveComposerSelections } from "@/composer/draft/agent-profile";
@@ -409,15 +408,6 @@ function selectAgentControlsSlice(
     runtimeThinkingOptionId: currentAgent.runtimeInfo?.thinkingOptionId ?? null,
     thinkingOptionId: currentAgent.thinkingOptionId,
   };
-}
-
-function resolveSnapshotModeIds(
-  entry: ReturnType<typeof resolveProviderSnapshotEntry>,
-): string[] | null {
-  if (entry?.status !== "ready" || !entry.modes) {
-    return null;
-  }
-  return entry.modes.map((mode) => mode.id);
 }
 
 function buildAgentProviderDefinitions(
@@ -1436,73 +1426,6 @@ export const AgentControls = memo(function AgentControls({
     [handleSelectModel, handleSelectProviderAndModel, supportsProviderSwitching],
   );
 
-  const handleStageAgentProfileSwitch = useCallback(
-    (resolved: MaterializedAgentProfile) => {
-      if (!supportsProviderSwitching) return;
-      const nextEntry = resolveProviderSnapshotEntry(snapshotEntries, resolved.provider);
-      const modeIds = resolveSnapshotModeIds(nextEntry);
-      const validModeId =
-        resolved.modeId && (!modeIds || modeIds.includes(resolved.modeId))
-          ? resolved.modeId
-          : (nextEntry?.defaultModeId ?? nextEntry?.modes?.[0]?.id ?? null);
-      useStagedProviderSwitchStore.getState().stage(serverId, agentId, {
-        provider: resolved.provider,
-        model: resolved.modelId ?? null,
-        modeId: validModeId,
-        thinkingOptionId: resolved.thinkingOptionId ?? null,
-        providerOptions: resolved.options ? { ...resolved.options } : {},
-      });
-    },
-    [agentId, serverId, snapshotEntries, supportsProviderSwitching],
-  );
-
-  const handleClearStagedSwitchOnProfile = useCallback(() => {
-    clearStagedProviderSwitch(serverId, agentId);
-  }, [agentId, serverId]);
-
-  const profileProviders = useMemo(() => {
-    if (supportsProviderSwitching) {
-      return agentModelSelectorProviders.map((entry) => entry.id);
-    }
-    return agentProvider ? [agentProvider] : [];
-  }, [agentModelSelectorProviders, agentProvider, supportsProviderSwitching]);
-  const liveSnapshotEntry = useMemo(
-    () => resolveProviderSnapshotEntry(snapshotEntries, agentProvider),
-    [snapshotEntries, agentProvider],
-  );
-  const profileModeIds = useMemo(
-    () => resolveSnapshotModeIds(liveSnapshotEntry),
-    [liveSnapshotEntry],
-  );
-  const profileTarget = useMemo<AgentProfileApplyTarget>(
-    () => ({
-      kind: "agent",
-      agentId,
-      availableModeIds: profileModeIds,
-      currentProvider: agentProvider,
-      isSwitchInFlight: () => isStagedProviderSwitchInFlight(serverId, agentId),
-      onApplySameProvider: handleClearStagedSwitchOnProfile,
-      onStageProviderSwitch: supportsProviderSwitching ? handleStageAgentProfileSwitch : undefined,
-    }),
-    [
-      agentId,
-      agentProvider,
-      handleClearStagedSwitchOnProfile,
-      handleStageAgentProfileSwitch,
-      profileModeIds,
-      serverId,
-      supportsProviderSwitching,
-    ],
-  );
-  const agentProfiles = useAgentProfilePicker({
-    serverId,
-    availableProviders: profileProviders,
-    target: profileTarget,
-  });
-  const handleEditAgentProfiles = useEditAgentProfilesNavigation(serverId, agentProfiles !== null);
-  const profileEditor = useAgentProfileEditor(serverId);
-  const profileActions = resolveAgentProfileEditorActions(agentProfiles !== null, profileEditor);
-
   const handleSelectThinkingOption = useCallback(
     (thinkingOptionId: string) => {
       if (activeStagedSwitch) {
@@ -1614,7 +1537,7 @@ export const AgentControls = memo(function AgentControls({
       ownerKey: agentId,
       provider: effectiveProvider,
       providerDefinitions: modeProviderDefinitions,
-      profiles: agentProfiles,
+      profiles: null,
       models: {
         providers: agentModelSelectorProviders,
         selectedProvider: effectiveProvider,
@@ -1632,7 +1555,6 @@ export const AgentControls = memo(function AgentControls({
     [
       activeModelId,
       agentOptionControls,
-      agentProfiles,
       client,
       agentId,
       agentModelSelectorProviders,
@@ -1686,30 +1608,25 @@ export const AgentControls = memo(function AgentControls({
     <ComposerModelProvider value={composer}>
       {commandCenterRegistration}
       {showToolbar ? (
-        <>
-          {profileEditor.element}
-          <ControlledAgentControls
-            {...resolvedControlProps}
-            modelSelectorProviders={agentModelSelectorProviders}
-            modelOptions={modelOptions}
-            onSelectModel={handleSelectModel}
-            agentProfiles={agentProfiles}
-            onApplyAgentProfile={agentProfiles?.applyProfile}
-            onEditAgentProfiles={handleEditAgentProfiles}
-            onCreateAgentProfile={profileActions.create}
-            onEditAgentProfile={profileActions.edit}
-            onSelectThinkingOption={handleSelectThinkingOption}
-            optionControls={agentOptionControls}
-            onModelSelectorOpen={handleModelSelectorOpen}
-            onRetryModelProvider={handleRetryModelProvider}
-            isRetryingModelProvider={snapshotIsRefreshing}
-            onDropdownClose={onDropdownClose}
-            disabled={!client}
-            modeControl={modeControl}
-            modelSelectorServerId={serverId}
-            isCompactLayout={isCompactLayout}
-          />
-        </>
+        <ControlledAgentControls
+          {...resolvedControlProps}
+          modelSelectorProviders={agentModelSelectorProviders}
+          modelOptions={modelOptions}
+          onSelectModel={handleSelectModel}
+          // Existing conversations keep their Bot binding; hide the Profiles tab here and keep it
+          // on /new drafts (DraftAgentControls) instead.
+          agentProfiles={null}
+          onSelectThinkingOption={handleSelectThinkingOption}
+          optionControls={agentOptionControls}
+          onModelSelectorOpen={handleModelSelectorOpen}
+          onRetryModelProvider={handleRetryModelProvider}
+          isRetryingModelProvider={snapshotIsRefreshing}
+          onDropdownClose={onDropdownClose}
+          disabled={!client}
+          modeControl={modeControl}
+          modelSelectorServerId={serverId}
+          isCompactLayout={isCompactLayout}
+        />
       ) : null}
     </ComposerModelProvider>
   );
