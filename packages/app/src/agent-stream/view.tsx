@@ -191,6 +191,7 @@ function renderStreamItemWithTurnFooter(input: {
   supportsTimelineCursor: boolean;
   onForkAssistantTurn?: AssistantTurnForkHandler;
   onSaveRule?: () => void;
+  onProposeMemory?: () => void;
 }): ReactNode {
   if (!input.content) {
     return null;
@@ -207,6 +208,7 @@ function renderStreamItemWithTurnFooter(input: {
       supportsTimelineCursor={input.supportsTimelineCursor}
       onForkAssistantTurn={input.onForkAssistantTurn}
       onSaveRule={input.onSaveRule}
+      onProposeMemory={input.onProposeMemory}
     />
   ) : null;
   const content = (
@@ -485,7 +487,14 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
       workspaceId: context.workspaceId,
       readOnly,
     });
-    const { canSaveRule, openSaveRule, renderMemoryProposal, renderSopProposal } = botEnhancements;
+    const {
+      canProposeMemory,
+      canSaveRule,
+      openSaveRule,
+      proposeMemory,
+      renderMemoryProposal,
+      renderSopProposal,
+    } = botEnhancements;
     const sessionStreamHead = useSessionStore((state) =>
       state.sessions[resolvedServerId]?.agentStreamHead?.get(agentId),
     );
@@ -1117,6 +1126,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
           supportsTimelineCursor: supportsAgentForkContextCursor,
           onForkAssistantTurn: readOnly ? undefined : handleForkAssistantTurn,
           onSaveRule: canSaveRule ? openSaveRule : undefined,
+          onProposeMemory: canProposeMemory && !isTurnActive ? proposeMemory : undefined,
         });
       },
       [
@@ -1128,6 +1138,9 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
         supportsAgentForkContextCursor,
         openSaveRule,
         canSaveRule,
+        canProposeMemory,
+        isTurnActive,
+        proposeMemory,
       ],
     );
 
@@ -1156,6 +1169,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
             onForkAssistantTurn={readOnly ? undefined : handleForkAssistantTurn}
             onForkInFlightTurn={readOnly ? undefined : handleForkInFlightTurn}
             onSaveRule={canSaveRule ? openSaveRule : undefined}
+            onProposeMemory={canProposeMemory && !isTurnActive ? proposeMemory : undefined}
           />
         ) : null,
       [
@@ -1169,6 +1183,8 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
         supportsAgentForkContextCursor,
         openSaveRule,
         canSaveRule,
+        canProposeMemory,
+        proposeMemory,
       ],
     );
     const renderModel = useMemo<AgentStreamRenderModel>(() => {

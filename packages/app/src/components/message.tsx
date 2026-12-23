@@ -620,6 +620,7 @@ interface AssistantTurnFooterProps {
   /** What the provider reported about the turn. Without any, the footer has no stats button. */
   metrics?: AgentMetric[];
   onSaveRule?: () => void;
+  onProposeMemory?: () => void;
 }
 
 const assistantTurnFooterStylesheet = StyleSheet.create((theme) => ({
@@ -674,6 +675,7 @@ interface AssistantTurnFooterActionsProps {
   metrics?: AgentMetric[];
   onFork?: (target: AssistantForkTarget) => Promise<void> | void;
   onSaveRule?: () => void;
+  onProposeMemory?: () => void;
 }
 
 function AssistantTurnFooterActions({
@@ -681,16 +683,27 @@ function AssistantTurnFooterActions({
   metrics,
   onFork,
   onSaveRule,
+  onProposeMemory,
 }: AssistantTurnFooterActionsProps) {
   const { t } = useTranslation();
   const handleFork = useCallback((target: AssistantForkTarget) => onFork?.(target), [onFork]);
   const canFork = Boolean(onFork);
   const hasMetrics = metrics !== undefined && metrics.length > 0;
-  if (!getContent && !canFork && !hasMetrics && !onSaveRule) {
+  if (!getContent && !canFork && !hasMetrics && !onSaveRule && !onProposeMemory) {
     return null;
   }
   return (
     <View style={assistantTurnFooterStylesheet.actions}>
+      {onProposeMemory ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          onPress={onProposeMemory}
+          testID="assistant-propose-memory"
+        >
+          {t("botEnhancements.memory.proposeAction")}
+        </Button>
+      ) : null}
       {onSaveRule ? (
         <Button variant="ghost" size="sm" onPress={onSaveRule} testID="assistant-save-rule">
           {t("botEnhancements.sop.saveRule")}
@@ -720,6 +733,7 @@ export const AssistantTurnFooter = memo(function AssistantTurnFooter({
   onFork,
   metrics,
   onSaveRule,
+  onProposeMemory,
 }: AssistantTurnFooterProps) {
   const { t } = useTranslation();
   const { finePointer } = usePointerCapabilities();
@@ -770,6 +784,7 @@ export const AssistantTurnFooter = memo(function AssistantTurnFooter({
         metrics={metrics}
         onFork={onFork}
         onSaveRule={onSaveRule}
+        onProposeMemory={onProposeMemory}
       />
       {primaryLabel ? (
         <Pressable

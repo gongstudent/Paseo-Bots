@@ -129,6 +129,8 @@ const en = {
     proposalApplied: "Saved to project memory",
     proposalDismiss: "Skip",
     proposalError: "Unable to save this memory update",
+    proposeAction: "Summarize to memory",
+    proposeError: "Could not request a memory summary",
   },
   sop: {
     title: "SOP update proposed",
@@ -375,6 +377,8 @@ const zhCN = {
     proposalApplied: "已写入项目记忆",
     proposalDismiss: "忽略",
     proposalError: "无法写入此记忆更新",
+    proposeAction: "总结并写入记忆",
+    proposeError: "未能发起记忆总结请求",
   },
   sop: {
     title: "已提出 SOP 更新",
