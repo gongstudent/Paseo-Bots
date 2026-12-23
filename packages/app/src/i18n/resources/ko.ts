@@ -3909,6 +3909,22 @@ export const ko: TranslationResources = {
         dangerZone: "위험 구역",
         removeHint: "config.json에서 이 프로바이더를 삭제합니다",
       },
+      antigravityAccount: {
+        title: "계정 및 할당량",
+        refresh: "새로고침",
+        noReport: "아직 Antigravity 할당량 정보가 없습니다. agy 로그인 후 새로고침하세요.",
+        switchTitle: "Google 계정 전환 (공식 절차)",
+        switchSummary:
+          "agy는 환경당 하나의 로그인 세션만 유지합니다(로컬은 OS 키링, SSH는 토큰 파일). 토큰 파일을 교체하지 말고 공식 절차로 전환하세요.",
+        step1: "1. 터미널에서 agy를 실행하고 /logout을 입력해 현재 세션을 지웁니다.",
+        step2: "2. agy를 다시 실행하고 브라우저에서 다른 @gmail.com 계정을 선택합니다.",
+        step3: "3. 여기로 돌아와 새로고침을 눌러 새 계정의 할당량을 불러옵니다.",
+        overageTip:
+          "Google AI Pro 팁: agy의 /settings에서 useG1Credits를 켜면 계정을 전환하지 않고도 Google One AI 크레딧으로 계속 사용할 수 있습니다.",
+        copyCommand: "agy 명령 복사",
+        copied: "`agy` 명령을 복사했습니다",
+        copyFailed: "명령을 복사하지 못했습니다",
+      },
       providerDetails: "{{name}} 프로바이더 세부 정보",
       enableProvider: "{{name}} 활성화",
       unavailable: "프로바이더를 보려면 이 호스트에 연결하세요",

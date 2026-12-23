@@ -3775,6 +3775,22 @@ export const zhCN: TranslationResources = {
         dangerZone: "危险操作",
         removeHint: "从 config.json 中删除此 Provider",
       },
+      antigravityAccount: {
+        title: "账号与额度",
+        refresh: "刷新",
+        noReport: "暂无 Antigravity 额度数据。请使用 agy 登录后点击刷新。",
+        switchTitle: "切换 Google 账号（官方流程）",
+        switchSummary:
+          "agy 在单个环境中仅保存一个活跃登录态（本地走系统 keyring，SSH 环境走 token 文件）。请走官方重登流程切换，不要替换或托管 OAuth token 文件。",
+        step1: "1. 在终端运行 agy，输入 /logout 清除当前账号登录态。",
+        step2: "2. 重新运行 agy，在浏览器中选择另一个 @gmail.com 账号登录。",
+        step3: "3. 回到此处点击「刷新」，读取新账号的 5 小时 / 周额度。",
+        overageTip:
+          "Google AI Pro 提示：可在 agy 内执行 /settings 开启 useG1Credits，额度用完后使用 Google One AI credits 超额续用，无需频繁切号。",
+        copyCommand: "复制 agy 命令",
+        copied: "已复制 `agy` 命令",
+        copyFailed: "复制命令失败",
+      },
       providerDetails: "{{name}} Provider 详情",
       enableProvider: "启用 {{name}}",
       unavailable: "连接到这个 Host 以查看 Providers",

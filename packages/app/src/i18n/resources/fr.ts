@@ -3912,6 +3912,24 @@ export const fr: TranslationResources = {
         dangerZone: "Zone de danger",
         removeHint: "Supprime ce fournisseur de config.json",
       },
+      antigravityAccount: {
+        title: "Compte et quota",
+        refresh: "Actualiser",
+        noReport:
+          "Aucun rapport de quota Antigravity. Cliquez sur Actualiser après connexion avec agy.",
+        switchTitle: "Changer de compte Google (flux officiel)",
+        switchSummary:
+          "agy conserve une seule session active par environnement (trousseau système en local, ou fichier de jeton via SSH). Passez par la connexion officielle au lieu de remplacer les jetons.",
+        step1:
+          "1. Lancez agy dans un terminal et saisissez /logout pour fermer la session actuelle.",
+        step2: "2. Relancez agy et sélectionnez votre autre compte @gmail.com dans le navigateur.",
+        step3: "3. Revenez ici et cliquez sur Actualiser pour charger le quota du nouveau compte.",
+        overageTip:
+          "Astuce Google AI Pro : exécutez /settings dans agy et activez useG1Credits pour continuer avec les crédits Google One AI sans changer de compte.",
+        copyCommand: "Copier la commande agy",
+        copied: "Commande `agy` copiée",
+        copyFailed: "Impossible de copier la commande",
+      },
       providerDetails: "Détails du fournisseur {{name}}",
       enableProvider: "Activer {{name}}",
       unavailable: "Connectez-vous à cet hôte pour voir les fournisseurs",

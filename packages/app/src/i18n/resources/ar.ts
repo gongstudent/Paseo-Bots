@@ -3875,6 +3875,22 @@ export const ar: TranslationResources = {
         dangerZone: "منطقة الخطر",
         removeHint: "يحذف هذا المزود من config.json",
       },
+      antigravityAccount: {
+        title: "الحساب والحصة",
+        refresh: "تحديث",
+        noReport: "لا يوجد تقرير حصة Antigravity بعد. انقر فوق تحديث بعد تسجيل الدخول باستخدام agy.",
+        switchTitle: "تبديل حساب Google (المسار الرسمي)",
+        switchSummary:
+          "يحتفظ agy بجلسة تسجيل دخول نشطة واحدة لكل بيئة (سلسلة مفاتيح النظام محليًا، أو ملف رمز عبر SSH). بدّل الحساب عبر تسجيل الدخول الرسمي بدل استبدال ملفات الرموز.",
+        step1: "1. شغّل agy في الطرفية وأدخل /logout لمسح الجلسة الحالية.",
+        step2: "2. شغّل agy مرة أخرى واختر حساب @gmail.com الآخر في المتصفح.",
+        step3: "3. عد إلى هنا وانقر فوق تحديث لتحميل حصة الحساب الجديد.",
+        overageTip:
+          "نصيحة Google AI Pro: شغّل /settings في agy وفعّل useG1Credits للاستمرار عبر رصيد Google One AI دون تبديل الحسابات.",
+        copyCommand: "نسخ أمر agy",
+        copied: "تم نسخ أمر `agy`",
+        copyFailed: "تعذر نسخ الأمر",
+      },
       providerDetails: "تفاصيل مزود{{name}}",
       enableProvider: "تمكين{{name}}",
       unavailable: "اتصل بهذا المضيف لرؤية مقدمي الخدمة",

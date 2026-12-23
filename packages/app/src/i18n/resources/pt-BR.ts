@@ -3883,6 +3883,23 @@ export const ptBR: TranslationResources = {
         dangerZone: "Zona de perigo",
         removeHint: "Exclui este provedor do config.json",
       },
+      antigravityAccount: {
+        title: "Conta e cota",
+        refresh: "Atualizar",
+        noReport:
+          "Ainda não há dados de cota do Antigravity. Clique em Atualizar após entrar com agy.",
+        switchTitle: "Trocar conta do Google (fluxo oficial)",
+        switchSummary:
+          "O agy mantém apenas uma sessão ativa por ambiente (chaveiro do sistema localmente ou arquivo de token via SSH). Troque pelo fluxo oficial em vez de substituir arquivos de token.",
+        step1: "1. Execute agy no terminal e digite /logout para encerrar a sessão atual.",
+        step2: "2. Execute agy novamente e escolha sua outra conta @gmail.com no navegador.",
+        step3: "3. Volte aqui e clique em Atualizar para carregar a cota da nova conta.",
+        overageTip:
+          "Dica do Google AI Pro: execute /settings no agy e ative useG1Credits para continuar usando créditos do Google One AI sem trocar de conta.",
+        copyCommand: "Copiar comando agy",
+        copied: "Comando `agy` copiado",
+        copyFailed: "Não foi possível copiar o comando",
+      },
       providerDetails: "Detalhes do provedor {{name}}",
       enableProvider: "Ativar {{name}}",
       unavailable: "Conecte-se a este host para ver provedores",

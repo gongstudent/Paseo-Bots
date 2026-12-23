@@ -3862,6 +3862,23 @@ export const ja: TranslationResources = {
         dangerZone: "危険な操作",
         removeHint: "このプロバイダーを config.json から削除します",
       },
+      antigravityAccount: {
+        title: "アカウントとクォータ",
+        refresh: "更新",
+        noReport:
+          "Antigravity のクォータ情報はまだありません。agy でログイン後に更新してください。",
+        switchTitle: "Google アカウントの切り替え（公式手順）",
+        switchSummary:
+          "agy は環境ごとに 1 つのログイン状態のみ保持します（ローカルは OS キーリング、SSH はトークンファイル）。トークンを差し替えず公式手順で切り替えてください。",
+        step1: "1. ターミナルで agy を起動し、/logout を実行して現在のセッションを終了します。",
+        step2: "2. 再度 agy を起動し、ブラウザで別の @gmail.com アカウントを選択します。",
+        step3: "3. ここに戻って「更新」を押し、新しいアカウントのクォータを取得します。",
+        overageTip:
+          "Google AI Pro のヒント：agy の /settings で useG1Credits を有効にすると、アカウントを切り替えずに Google One AI クレジットで継続利用できます。",
+        copyCommand: "agy コマンドをコピー",
+        copied: "`agy` コマンドをコピーしました",
+        copyFailed: "コマンドをコピーできませんでした",
+      },
       providerDetails: "{{name}}プロバイダーの詳細",
       enableProvider: "{{name}}を有効にする",
       unavailable: "プロバイダーを見るにはこのホストに接続してください",

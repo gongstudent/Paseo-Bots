@@ -25,6 +25,7 @@ import {
 } from "./detail-sections";
 import { DiagnosticSheet } from "./diagnostic-sheet";
 import { useProviderConfigActions, type ProviderEntry } from "./provider-config";
+import { AntigravityAccountSection } from "./antigravity-account-section";
 import { ProviderModels } from "./provider-models";
 import { ProviderNotice } from "./provider-notice";
 import { ProviderRefreshButton, useCheckedLabel, type ProviderRefresh } from "./provider-refresh";
@@ -122,6 +123,7 @@ export function ProviderDetail({
     <View testID="provider-detail">
       {sections.error !== null ? <ProviderErrorAlert label={label} error={sections.error} /> : null}
       <EnabledCard serverId={serverId} entry={entry} />
+      {provider === "antigravity" ? <AntigravityAccountSection serverId={serverId} /> : null}
       <ProviderInstallationSection
         state={shownInstallation}
         updates={installation.updates}

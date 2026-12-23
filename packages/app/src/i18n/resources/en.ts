@@ -3989,6 +3989,22 @@ export const en = {
         dangerZone: "Danger zone",
         removeHint: "Deletes this provider from config.json",
       },
+      antigravityAccount: {
+        title: "Account & quota",
+        refresh: "Refresh",
+        noReport: "No Antigravity quota report yet. Click Refresh after signing in with agy.",
+        switchTitle: "Switch Google account (official flow)",
+        switchSummary:
+          "agy keeps one active Google login per environment (OS keyring locally, or token file over SSH). Switch through the official sign-in flow instead of swapping token files.",
+        step1: "1. Run agy in a terminal and enter /logout to clear the current session.",
+        step2: "2. Run agy again and choose your other @gmail.com account in the browser.",
+        step3: "3. Return here and click Refresh to load the new account's quota.",
+        overageTip:
+          "Google AI Pro tip: run /settings in agy and turn on useG1Credits to continue with Google One AI credit overages without switching accounts.",
+        copyCommand: "Copy agy command",
+        copied: "Copied `agy` command",
+        copyFailed: "Could not copy command",
+      },
       providerDetails: "{{name}} provider details",
       enableProvider: "Enable {{name}}",
       unavailable: "Connect to this host to see providers",
