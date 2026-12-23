@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/brand/marks/paseo-green.svg" width="64" height="64" alt="Paseo Video 标志">
+  <img src="assets/brand/marks/paseo-green.svg" width="64" height="64" alt="Paseo Bots 标志">
 </p>
 
-<h1 align="center">Paseo Video</h1>
+<h1 align="center">Paseo Bots</h1>
 
 <p align="center">
   <a href="README.md">English</a> ·
@@ -26,7 +26,7 @@
   <code>Paseo-Setup-&lt;version&gt;-arm64.zip</code>
 </p>
 
-Paseo Video 是基于 Paseo 构建的、面向项目视频制作的环境。它在本地运行编码智能体，让 Bot 协调专业 worker 完成脚本、动态设计、TTS、渲染、帧检查和最终合成。
+Paseo Bots 是基于 Paseo 构建的本地优先多 Bot 工作台。它在本地运行编码智能体，让不同职责的垂直 Bot 各自携带内置技能、SOP、项目记忆审批、触发器/计划、跨 Bot 移交和主子智能体编排规则；`Video Studio` 作为首个可插拔的垂直 Bot，提供端到端的视频制作工作流。
 
 智能体和渲染文件都保留在你的机器上。桌面版会自动启动本地 daemon，移动端、Web 和 CLI 客户端可以连接到同一台主机。
 
@@ -53,7 +53,7 @@ Paseo Video 是基于 Paseo 构建的、面向项目视频制作的环境。它�
 | Codex       | 安装并登录 [Codex CLI](https://github.com/openai/codex)。                                                                                                                                                      |
 | Antigravity | 安装 Antigravity CLI `agy` 并完成登录。Paseo 通过 `agy acp` 连接，要求 CLI `1.5.1` 或更高版本。                                                                                                                |
 
-Paseo Video 不声明支持 OpenCode、Pi、GitHub Copilot、Muse Code 或其他上游 Paseo 提供方。
+Paseo Bots 不声明支持 OpenCode、Pi、GitHub Copilot、Muse Code 或其他上游 Paseo 提供方。
 
 ## 快速开始
 
@@ -62,7 +62,7 @@ Paseo Video 不声明支持 OpenCode、Pi、GitHub Copilot、Muse Code 或其他
 1. 打开 [GitHub Releases](https://github.com/gongstudent/paseo-video/releases)。
 2. Intel 或 AMD Windows 电脑下载 `Paseo-Setup-<version>-x64.exe`，Windows on Arm 下载 `Paseo-Setup-<version>-arm64.exe`。
 3. 如不想安装，可下载对应的 `Paseo-Setup-<version>-x64.zip` 或 `Paseo-Setup-<version>-arm64.zip` 并解压。
-4. 安装至少一种受支持的智能体 CLI 并登录，然后打开 Paseo Video，选择一个 Bot。
+4. 安装至少一种受支持的智能体 CLI 并登录，然后打开 Paseo Bots，选择一个 Bot。
 
 桌面版会自动启动本地 daemon。需要旁白时，在 **Settings → Tools → Breezeblue TTS** 添加语音密钥。视频工具会查找 Chrome、Chromium 或 Edge，也可使用 `PASEO_VIDEO_CHROMIUM`。FFmpeg 和 ffprobe 必须位于 `PATH`，或通过 `PASEO_FFMPEG` 和 `PASEO_FFPROBE` 设置。
 
@@ -70,7 +70,7 @@ Paseo Video 不声明支持 OpenCode、Pi、GitHub Copilot、Muse Code 或其他
 
 ### 从源码运行
 
-Paseo Video 需要 Node.js `22.16.0` 或更高版本。
+Paseo Bots 需要 Node.js `22.16.0` 或更高版本。
 
 ```bash
 npm ci

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/brand/marks/paseo-green.svg" width="64" height="64" alt="Paseo Video logo">
+  <img src="assets/brand/marks/paseo-green.svg" width="64" height="64" alt="Paseo Bots logo">
 </p>
 
-<h1 align="center">Paseo Video</h1>
+<h1 align="center">Paseo Bots</h1>
 
 <p align="center">
   <a href="README.md">English</a> ·
@@ -26,7 +26,7 @@
   <code>Paseo-Setup-&lt;version&gt;-arm64.zip</code>
 </p>
 
-Paseo Video is a project-focused video production environment built on Paseo. It runs local coding agents and lets a Bot direct specialized workers through scripting, motion design, TTS, rendering, frame checks, and final assembly.
+Paseo Bots is a local-first multi-Bot workbench built on Paseo. It runs local coding agents behind specialized vertical Bots with bundled skills, SOPs, project memory approval, triggers, handoffs, and coordinator/worker delegation. `Video Studio` ships as the first pluggable vertical Bot for end-to-end video production.
 
 Agents and rendered files stay on your machine. The desktop app starts its local daemon, while the mobile, web, and CLI clients can connect to the same host.
 
@@ -53,7 +53,7 @@ This fork exposes three coding agent providers:
 | Codex       | Install and sign in with the [Codex CLI](https://github.com/openai/codex).                                                                                                                                                                                    |
 | Antigravity | Install the Antigravity CLI, `agy`, and complete its sign-in. Paseo connects over `agy acp` and requires CLI `1.5.1` or later.                                                                                                                                |
 
-OpenCode, Pi, GitHub Copilot, Muse Code, and other upstream Paseo providers are not claimed as supported in Paseo Video.
+OpenCode, Pi, GitHub Copilot, Muse Code, and other upstream Paseo providers are not claimed as supported in Paseo Bots.
 
 ## Quick Start
 
@@ -62,7 +62,7 @@ OpenCode, Pi, GitHub Copilot, Muse Code, and other upstream Paseo providers are 
 1. Open [GitHub Releases](https://github.com/gongstudent/paseo-video/releases).
 2. Download `Paseo-Setup-<version>-x64.exe` for an Intel or AMD Windows PC, or `Paseo-Setup-<version>-arm64.exe` for Windows on Arm.
 3. If you prefer not to install, download the matching `Paseo-Setup-<version>-x64.zip` or `Paseo-Setup-<version>-arm64.zip` and extract it.
-4. Install at least one supported agent CLI and sign in. Then open Paseo Video and choose a Bot.
+4. Install at least one supported agent CLI and sign in. Then open Paseo Bots and choose a Bot.
 
 The desktop app starts a local daemon automatically. Use **Settings → Tools → Breezeblue TTS** to add the voice key when you want narration. The video tools find Chrome, Chromium, or Edge, or use `PASEO_VIDEO_CHROMIUM`. FFmpeg and ffprobe must be on `PATH` or set with `PASEO_FFMPEG` and `PASEO_FFPROBE`.
 
@@ -70,7 +70,7 @@ To connect a phone to the desktop host, open **Settings → your host → Pair D
 
 ### From Source
 
-Paseo Video requires Node.js `22.16.0` or later.
+Paseo Bots requires Node.js `22.16.0` or later.
 
 ```bash
 npm ci
