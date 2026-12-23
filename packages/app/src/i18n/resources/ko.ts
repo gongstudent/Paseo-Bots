@@ -1486,7 +1486,7 @@ export const ko: TranslationResources = {
       discord: "Discord",
       github: "GitHub 이슈 만들기",
       whatsNew: "새로운 소식",
-      appName: "Paseo",
+      appName: "Paseo Bots",
     },
     sections: {
       search: "검색",

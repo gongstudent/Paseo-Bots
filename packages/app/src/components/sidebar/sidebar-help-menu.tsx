@@ -2,12 +2,9 @@ import { useCallback, useState } from "react";
 import { View } from "react-native";
 import Activity from "lucide-react-native/icons/activity";
 import CircleHelp from "lucide-react-native/icons/circle-question-mark";
-import Gift from "lucide-react-native/icons/gift";
 import Keyboard from "lucide-react-native/icons/keyboard";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { DiscordIcon } from "@/components/icons/discord-icon";
-import { GitHubIcon } from "@/components/icons/github-icon";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,16 +23,9 @@ import { ICON_SIZE, type Theme } from "@/styles/theme";
 import type { HostProfile } from "@/types/host-connection";
 import { formatVersionWithPrefix } from "@/desktop/updates/desktop-updates";
 import { resolveAppVersion } from "@/utils/app-version";
-import { openChangelog } from "@/changelog";
-import { openBugReport } from "@/utils/bug-report";
-import { openExternalUrl } from "@/utils/open-external-url";
 
-const DISCORD_URL = "https://discord.gg/jz8T2uahpH";
 const ThemedActivity = withUnistyles(Activity);
-const ThemedGift = withUnistyles(Gift);
 const ThemedKeyboard = withUnistyles(Keyboard);
-const ThemedDiscordIcon = withUnistyles(DiscordIcon);
-const ThemedGitHubIcon = withUnistyles(GitHubIcon);
 const foregroundMutedColorMapping = (theme: Theme) => ({
   color: theme.colors.foregroundMuted,
 });
@@ -44,15 +34,6 @@ const diagnosticLeadingIcon = (
 );
 const shortcutsLeadingIcon = (
   <ThemedKeyboard size={ICON_SIZE.sm} uniProps={foregroundMutedColorMapping} />
-);
-const discordLeadingIcon = (
-  <ThemedDiscordIcon size={ICON_SIZE.sm} uniProps={foregroundMutedColorMapping} />
-);
-const githubLeadingIcon = (
-  <ThemedGitHubIcon size={ICON_SIZE.sm} uniProps={foregroundMutedColorMapping} />
-);
-const changelogLeadingIcon = (
-  <ThemedGift size={ICON_SIZE.sm} uniProps={foregroundMutedColorMapping} />
 );
 
 function HostVersionHint({ host }: { host: HostProfile }) {
@@ -109,10 +90,6 @@ export function SidebarHelpMenuItems() {
     setShortcutsDialogOpen(true);
   }, [setShortcutsDialogOpen]);
 
-  const openDiscord = useCallback(() => {
-    void openExternalUrl(DISCORD_URL);
-  }, []);
-
   return (
     <>
       <DropdownMenuLabel>{t("sidebar.help.sectionHelp")}</DropdownMenuLabel>
@@ -126,34 +103,11 @@ export function SidebarHelpMenuItems() {
         </DropdownMenuItem>
       ) : null}
       <DropdownMenuItem
-        testID="sidebar-help-changelog"
-        leading={changelogLeadingIcon}
-        onSelect={openChangelog}
-      >
-        {t("sidebar.help.whatsNew")}
-      </DropdownMenuItem>
-      <DropdownMenuItem
         testID="sidebar-help-diagnostics"
         leading={diagnosticLeadingIcon}
         onSelect={openAppDiagnostic}
       >
         {t("sidebar.help.diagnostics")}
-      </DropdownMenuItem>
-      <DropdownMenuSeparator />
-      <DropdownMenuLabel>{t("sidebar.help.reportIssue")}</DropdownMenuLabel>
-      <DropdownMenuItem
-        testID="sidebar-help-discord"
-        leading={discordLeadingIcon}
-        onSelect={openDiscord}
-      >
-        {t("sidebar.help.discord")}
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        testID="sidebar-help-github"
-        leading={githubLeadingIcon}
-        onSelect={openBugReport}
-      >
-        {t("sidebar.help.github")}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <View style={styles.versionList}>
