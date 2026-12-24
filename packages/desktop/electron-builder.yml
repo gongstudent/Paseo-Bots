@@ -81,8 +81,10 @@ linux:
     - rpm
     - tar.gz
 deb:
+  packageName: paseo-bots
   afterInstall: scripts/linux-sandbox/after-install.tpl
 rpm:
+  packageName: paseo-bots
   afterInstall: scripts/linux-sandbox/after-install.tpl
   # Electron apps can bundle the same binaries under different install paths.
   fpm:
@@ -106,11 +108,9 @@ win:
     - target: nsis
       arch:
         - x64
-        - arm64
     - target: zip
       arch:
         - x64
-        - arm64
 nsis:
   oneClick: false
   perMachine: false
