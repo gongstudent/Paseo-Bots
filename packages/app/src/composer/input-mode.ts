@@ -33,7 +33,8 @@ export interface ComposerInputModePresentation {
 const PRESENTATION_BY_MODE: Record<ComposerInputMode, ComposerInputModePresentation> = {
   chat: {
     showAttachments: true,
-    showVoice: true,
+    // Voice mode and Host > Voice settings are removed in Paseo Bots.
+    showVoice: false,
     showAutocomplete: true,
     showAgentControls: true,
     showUsage: true,
