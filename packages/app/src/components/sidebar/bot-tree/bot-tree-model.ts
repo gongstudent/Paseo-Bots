@@ -56,6 +56,8 @@ export interface BotSidebarTreeAgentNode {
   title: string | null;
   statusBucket: BotTreeStatusBucket;
   subagents: BotSidebarTreeSubagentNode[];
+  isCrossBotSnapshot?: boolean;
+  sourceBotName?: string | null;
 }
 
 export interface BotSidebarTreeProjectNode {
@@ -87,6 +89,11 @@ export interface BotSidebarTreeModel {
   allProjects: SidebarProjectEntry[];
 }
 
+export interface BotSidebarHiddenSnapshots {
+  hiddenAgentKeysByBot?: Readonly<Record<string, readonly string[]>>;
+  hiddenProjectKeysByBot?: Readonly<Record<string, readonly string[]>>;
+}
+
 export interface BuildBotSidebarTreeModelInput {
   serverId: string | null;
   bots: readonly AgentProfile[];
@@ -96,6 +103,7 @@ export interface BuildBotSidebarTreeModelInput {
   providerSubagents: Pick<ProviderSubagentStoreSnapshot, "descriptors" | "hiddenFromTrack">;
   pendingArchiveIds?: ReadonlySet<string>;
   activeAgentIds?: ReadonlySet<string>;
+  hiddenSnapshots?: BotSidebarHiddenSnapshots;
 }
 
 type SessionStoreSnapshot = ReturnType<typeof useSessionStore.getState>;
@@ -113,6 +121,8 @@ interface MainAgentCandidate {
   botId: string;
   project: WorkspaceProjectCandidate;
   statusBucket: BotTreeStatusBucket;
+  isCrossBotSnapshot?: boolean;
+  sourceBotName?: string | null;
 }
 
 interface ProjectCandidate {
@@ -142,11 +152,20 @@ export function buildBotSidebarTreeModel(
     configuredBotIds,
     hasVideoStudio,
   });
+  const crossBotSnapshots = collectCrossBotSnapshots({
+    input,
+    projectsByViewKey,
+    workspaces,
+    configuredBotIds,
+    hasVideoStudio,
+  });
   const usesFallback =
     !hasVideoStudio && mainAgents.some((agent) => agent.botId === VIDEO_FALLBACK);
   const nodes = buildBotNodes(input.bots, usesFallback);
   const nodeIds = new Set(nodes.map((node) => node.id));
-  const rootsByBot = groupAgentsByProject(mainAgents.filter((agent) => nodeIds.has(agent.botId)));
+  const rootsByBot = groupAgentsByProject(
+    [...mainAgents, ...crossBotSnapshots].filter((agent) => nodeIds.has(agent.botId)),
+  );
   const childrenByParent = collectSubagentsByParent(
     input,
     mainAgents.map((agent) => agent.agent),
@@ -154,10 +173,13 @@ export function buildBotSidebarTreeModel(
 
   for (const node of nodes) {
     node.allProjects = [...input.projects];
+    const hiddenProjects = new Set(input.hiddenSnapshots?.hiddenProjectKeysByBot?.[node.id] ?? []);
+    const hiddenAgents = new Set(input.hiddenSnapshots?.hiddenAgentKeysByBot?.[node.id] ?? []);
     const projectsByKey = rootsByBot.get(node.id);
     if (projectsByKey) {
       node.projects = [...projectsByKey.values()]
-        .map((project) => buildProjectNode(project, childrenByParent))
+        .map((project) => buildProjectNode(project, childrenByParent, hiddenAgents))
+        .filter((project) => !hiddenProjects.has(project.key) && project.agents.length > 0)
         .sort(compareProjectNodes);
     }
     node.sessionCount = node.projects.reduce((total, project) => total + project.sessionCount, 0);
@@ -196,6 +218,104 @@ function collectMainAgents(input: {
     }
   }
   return roots.sort(
+    (left, right) =>
+      left.agent.createdAt.getTime() - right.agent.createdAt.getTime() ||
+      left.agent.id.localeCompare(right.agent.id),
+  );
+}
+
+interface CrossBotSnapshotContext {
+  input: BuildBotSidebarTreeModelInput;
+  projectsByViewKey: ReadonlyMap<string, SidebarProjectEntry>;
+  workspaces: ReadonlyMap<string, SidebarWorkspacePlacement>;
+  configuredBotIds: ReadonlySet<string>;
+  hasVideoStudio: boolean;
+}
+
+function resolveSnapshotParentAddress(agent: Agent): { serverId: string; agentId: string } | null {
+  if (agent.parentAgentId) {
+    return { serverId: agent.serverId, agentId: agent.parentAgentId };
+  }
+  return getParentAddressFromLabels(agent.labels, agent.serverId);
+}
+
+function resolveCrossBotTargetId(agent: Agent, ctx: CrossBotSnapshotContext): string | null {
+  if (ctx.input.serverId && agent.serverId !== ctx.input.serverId) return null;
+  if (agent.archivedAt || agent.background || isVisibleRootAgent(agent)) return null;
+  const targetBotId = agent.metadata?.agentProfileId;
+  if (
+    typeof targetBotId !== "string" ||
+    targetBotId === "none" ||
+    !ctx.configuredBotIds.has(targetBotId)
+  ) {
+    return null;
+  }
+  return targetBotId;
+}
+
+function resolveSnapshotWorkspace(
+  agent: Agent,
+  parentAgent: Agent | undefined,
+  workspaces: ReadonlyMap<string, SidebarWorkspacePlacement>,
+): SidebarWorkspacePlacement | undefined {
+  if (agent.workspaceId) {
+    const own = workspaces.get(workspaceKey(agent.serverId, agent.workspaceId));
+    if (own) return own;
+  }
+  if (parentAgent?.workspaceId) {
+    return workspaces.get(workspaceKey(parentAgent.serverId, parentAgent.workspaceId));
+  }
+  return undefined;
+}
+
+function toCrossBotSnapshotCandidate(
+  agent: Agent,
+  ctx: CrossBotSnapshotContext,
+  agentsByKey: ReadonlyMap<string, Agent>,
+  botNames: ReadonlyMap<string, string>,
+): MainAgentCandidate | null {
+  const targetBotId = resolveCrossBotTargetId(agent, ctx);
+  if (!targetBotId) return null;
+  const parentAddr = resolveSnapshotParentAddress(agent);
+  if (!parentAddr) return null;
+  const parentAgent = agentsByKey.get(agentKey(parentAddr.serverId, parentAddr.agentId));
+  const parentBotId = parentAgent
+    ? resolveBotId(parentAgent, ctx.configuredBotIds, ctx.hasVideoStudio)
+    : null;
+  if (parentBotId === targetBotId) return null;
+  const workspace = resolveSnapshotWorkspace(agent, parentAgent, ctx.workspaces);
+  const fallbackName = parentBotId === VIDEO_FALLBACK ? "Video Studio" : parentBotId;
+  return {
+    agent,
+    botId: targetBotId,
+    project: resolveWorkspaceProject(
+      workspace,
+      agent.projectPlacement ?? parentAgent?.projectPlacement,
+      ctx.projectsByViewKey,
+    ),
+    statusBucket: deriveMainAgentStatusBucket(agent),
+    isCrossBotSnapshot: true,
+    sourceBotName: parentBotId ? (botNames.get(parentBotId) ?? fallbackName) : null,
+  };
+}
+
+function collectCrossBotSnapshots(ctx: CrossBotSnapshotContext): MainAgentCandidate[] {
+  const botNames = new Map(ctx.input.bots.map((bot) => [bot.id, bot.name]));
+  const agentsByKey = new Map<string, Agent>();
+  const allAgents: Agent[] = [];
+  for (const session of Object.values(ctx.input.sessions)) {
+    if (!session) continue;
+    for (const agent of session.agents.values()) {
+      agentsByKey.set(agentKey(agent.serverId, agent.id), agent);
+      allAgents.push(agent);
+    }
+  }
+  const snapshots: MainAgentCandidate[] = [];
+  for (const agent of allAgents) {
+    const candidate = toCrossBotSnapshotCandidate(agent, ctx, agentsByKey, botNames);
+    if (candidate) snapshots.push(candidate);
+  }
+  return snapshots.sort(
     (left, right) =>
       left.agent.createdAt.getTime() - right.agent.createdAt.getTime() ||
       left.agent.id.localeCompare(right.agent.id),
@@ -407,16 +527,28 @@ function deriveSubagentStatusBucket(
 function buildProjectNode(
   candidate: ProjectCandidate,
   childrenByParent: ReadonlyMap<string, readonly BotSidebarTreeSubagentNode[]>,
+  hiddenAgents: ReadonlySet<string>,
 ): BotSidebarTreeProjectNode {
-  const agents = candidate.agents.map(({ agent, statusBucket }) => ({
-    key: agentKey(agent.serverId, agent.id),
-    agentId: agent.id,
-    serverId: agent.serverId,
-    workspaceId: agent.workspaceId ?? "",
-    title: agent.title,
-    statusBucket,
-    subagents: [...(childrenByParent.get(agentKey(agent.serverId, agent.id)) ?? [])],
-  }));
+  const agents = candidate.agents
+    .filter(({ agent }) => !hiddenAgents.has(agentKey(agent.serverId, agent.id)))
+    .map(({ agent, statusBucket, isCrossBotSnapshot, sourceBotName }) => {
+      const node: BotSidebarTreeAgentNode = {
+        key: agentKey(agent.serverId, agent.id),
+        agentId: agent.id,
+        serverId: agent.serverId,
+        workspaceId: agent.workspaceId ?? "",
+        title: agent.title,
+        statusBucket,
+        subagents: isCrossBotSnapshot
+          ? []
+          : [...(childrenByParent.get(agentKey(agent.serverId, agent.id)) ?? [])],
+      };
+      if (isCrossBotSnapshot) {
+        node.isCrossBotSnapshot = true;
+        node.sourceBotName = sourceBotName ?? null;
+      }
+      return node;
+    });
   return {
     key: candidate.project.projectViewKey ?? NO_PROJECT_GROUP_ID,
     kind: candidate.project.projectViewKey === null ? "no-project" : "project",

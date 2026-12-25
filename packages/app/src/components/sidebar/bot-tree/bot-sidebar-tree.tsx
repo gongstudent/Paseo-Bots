@@ -47,6 +47,7 @@ import { deriveWorkspacePaneState } from "@/screens/workspace/workspace-pane-sta
 import { ICON_SIZE, type Theme } from "@/styles/theme";
 import { agentExpandKey, projectExpandKey, useBotTreeExpandStore } from "./bot-tree-expand-store";
 import type { BotTreeAncestorKeys } from "./bot-tree-expand-store";
+import { useBotTreeSnapshotStore } from "./bot-tree-snapshot-store";
 import {
   buildBotSidebarTreeModel,
   type BotSidebarTreeAgentNode,
@@ -80,7 +81,7 @@ export type BotSidebarAction =
       type: "handoff";
       source: { serverId: string; agentId: string; workspaceId: string };
     }
-  | { type: "delete-agent"; agent: BotSidebarTreeAgentNode }
+  | { type: "delete-agent"; bot: AgentProfile; agent: BotSidebarTreeAgentNode }
   | { type: "delete-project"; bot: AgentProfile; project: BotSidebarTreeProjectNode };
 
 interface BotRowToggleProps {
@@ -124,6 +125,8 @@ export function BotSidebarTree({
   const expandedBotIds = useBotTreeExpandStore((state) => state.expandedBotIds);
   const expandedProjectKeys = useBotTreeExpandStore((state) => state.expandedProjectKeys);
   const expandedAgentKeys = useBotTreeExpandStore((state) => state.expandedAgentKeys);
+  const hiddenAgentKeysByBot = useBotTreeSnapshotStore((state) => state.hiddenAgentKeysByBot);
+  const hiddenProjectKeysByBot = useBotTreeSnapshotStore((state) => state.hiddenProjectKeysByBot);
   const activeWorkspaceSelection = useActiveWorkspaceSelection();
   const focusedAgentId = useWorkspaceLayoutStore((state) => {
     if (!activeWorkspaceSelection) return null;
@@ -150,10 +153,16 @@ export function BotSidebarTree({
         },
         pendingArchiveIds,
         activeAgentIds: focusedAgentId ? new Set([focusedAgentId]) : undefined,
+        hiddenSnapshots: {
+          hiddenAgentKeysByBot,
+          hiddenProjectKeysByBot,
+        },
       }),
     [
       bots,
       focusedAgentId,
+      hiddenAgentKeysByBot,
+      hiddenProjectKeysByBot,
       hiddenProviderSubagentKeys,
       pendingArchiveIds,
       projects,
@@ -574,7 +583,7 @@ function ProjectSection({
         ? project.agents.map((agent) => (
             <AgentSection
               key={agent.key}
-              botId={bot.id}
+              bot={bot.bot}
               projectKey={project.key}
               agent={agent}
               active={activeAgentIds.has(agent.agentId)}
@@ -733,7 +742,7 @@ function ProjectStartAction({
 }
 
 function AgentSection({
-  botId,
+  bot,
   projectKey,
   agent,
   active,
@@ -742,7 +751,7 @@ function AgentSection({
   serverId,
   onBotAction,
 }: {
-  botId: string;
+  bot: AgentProfile;
   projectKey: string;
   agent: BotSidebarTreeAgentNode;
   active: boolean;
@@ -751,6 +760,7 @@ function AgentSection({
   serverId: string | null;
   onBotAction: BotSidebarTreeProps["onBotAction"];
 }) {
+  const botId = bot.id;
   const { t } = useTranslation();
   const revealsWithoutHover = useRevealsWithoutHover();
   const [isHovered, setIsHovered] = useState(false);
@@ -775,8 +785,8 @@ function AgentSection({
     [agent.agentId, agent.serverId, agent.workspaceId, onBotAction],
   );
   const handleDeleteAgent = useCallback(
-    () => onBotAction({ type: "delete-agent", agent }),
-    [agent, onBotAction],
+    () => onBotAction({ type: "delete-agent", bot, agent }),
+    [agent, bot, onBotAction],
   );
   return (
     <View style={styles.agentBlock}>
@@ -842,9 +852,16 @@ function AgentRowToggle({ agent, active, onBeforeNavigate }: AgentRowToggleProps
       testID={`sidebar-bot-agent-${agent.agentId}`}
     >
       <StatusDot bucket={agent.statusBucket} />
-      <Text numberOfLines={1} style={styles.agentTitle}>
-        {agent.title || t("sidebar.view.bots.agent")}
-      </Text>
+      <View style={styles.agentTitleGroup}>
+        <Text numberOfLines={1} style={styles.agentTitle}>
+          {agent.title || t("sidebar.view.bots.agent")}
+        </Text>
+        {agent.isCrossBotSnapshot && agent.sourceBotName ? (
+          <Text numberOfLines={1} style={styles.agentSourceMeta}>
+            {t("sidebar.view.bots.invokedFromBot", { botName: agent.sourceBotName })}
+          </Text>
+        ) : null}
+      </View>
     </PressHighlight>
   );
 }
@@ -1172,11 +1189,19 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.spacing[2],
   },
+  agentTitleGroup: {
+    flex: 1,
+    minWidth: 0,
+  },
   agentTitle: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.sm,
-    flex: 1,
     minWidth: 0,
+  },
+  agentSourceMeta: {
+    color: theme.colors.foregroundExtraMuted,
+    fontSize: 11,
+    lineHeight: 14,
   },
   agentChevronButton: {
     width: 24,

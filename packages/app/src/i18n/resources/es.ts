@@ -1402,6 +1402,18 @@ export const es: TranslationResources = {
           "No se pudieron eliminar {{failed}} de {{total}} conversación(es).",
         localFilesUntouched: "Los archivos en disco no se modificarán.",
         confirmDelete: "Eliminar",
+        invokedFromBot: "Desde {{botName}}",
+        removeSnapshotTitle: "¿Quitar instantánea?",
+        removeSnapshotMessage: '¿Quitar "{{title}}" solo de "{{botName}}"?',
+        removeSnapshotNote:
+          "Solo oculta esta entrada en el Bot actual. La sesión original y otros Bots no cambian.",
+        removeProjectSnapshotTitle: "¿Quitar instantánea del proyecto?",
+        removeProjectSnapshotMessage: '¿Quitar "{{projectName}}" solo de "{{botName}}"?',
+        removeProjectSnapshotNote:
+          "Solo oculta este proyecto en el Bot actual. Otros Bots y los archivos no cambian.",
+        removeSnapshotConfirm: "Quitar instantánea",
+        removeSnapshotSuccess: "Instantánea quitada de este Bot",
+        permanentDelete: "Eliminar permanentemente",
       },
       failed: "No se pudo cargar la vista de la barra lateral.",
       useDefault: "Usar vista predeterminada",

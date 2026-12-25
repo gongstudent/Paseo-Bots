@@ -4606,18 +4606,65 @@ function createToolCatalog(
 
   registerBotSessionTools();
 
+  function applyBotLaunchFields(
+    bot: AgentProfile,
+    prompt: string,
+    launchValues?: Record<string, string>,
+  ): string {
+    const fields = bot.launchFields ?? [];
+    if (fields.length === 0 && (!launchValues || Object.keys(launchValues).length === 0)) {
+      return prompt;
+    }
+    const provided = launchValues ?? {};
+    const lines: string[] = [];
+    const missing: string[] = [];
+    const handledKeys = new Set<string>();
+    for (const field of fields) {
+      handledKeys.add(field.id);
+      const raw = provided[field.id];
+      const value =
+        typeof raw === "string" && raw.trim().length > 0
+          ? raw.trim()
+          : (field.defaultValue?.trim() ?? "");
+      if (!value && field.required) {
+        missing.push(`${field.label} (${field.id})`);
+        continue;
+      }
+      if (value) {
+        lines.push(`- ${field.label} (${field.id}): ${value}`);
+      }
+    }
+    if (missing.length > 0) {
+      throw new PaseoToolInputError(
+        `Missing required launch field(s) for Bot '${bot.id}': ${missing.join(", ")}. Pass them via launchValues.`,
+      );
+    }
+    for (const [key, raw] of Object.entries(provided)) {
+      if (handledKeys.has(key)) continue;
+      if (typeof raw === "string" && raw.trim().length > 0) {
+        lines.push(`- ${key}: ${raw.trim()}`);
+      }
+    }
+    if (lines.length === 0) return prompt;
+    return [`[Launch fields for ${bot.name}]`, ...lines, "", prompt].join("\n");
+  }
+
   registerTool(
     "spawn_bot_worker",
     {
       title: "Spawn bot worker",
       description:
         "Delegate work to a saved Bot by launching a child agent that runs with that Bot's " +
-        "provider, model, SOP, and tools. Pass the target Bot id from list_bots and a " +
-        "self-contained worker prompt with the task, constraints, file scope, and required " +
-        "verification. Returns the new agent id; follow it with subscribe_agent.",
+        "provider, model, SOP, and tools. Call list_bots first to check the target Bot's " +
+        "launchFields (required keys and defaults), then pass a self-contained worker prompt " +
+        "plus optional launchValues. Returns the new agent id; follow it with subscribe_agent.",
       inputSchema: {
         botId: z.string().trim().min(1).describe("Id of the target Bot from list_bots."),
         prompt: z.string().trim().min(1).describe("The complete worker prompt."),
+        launchValues: z
+          .record(z.string(), z.string())
+          .optional()
+          .describe("Optional values keyed by the target Bot's launchFields ids."),
         title: z.string().trim().min(1).optional().describe("Short title for the worker agent."),
         cwd: z
           .string()
@@ -4639,6 +4686,7 @@ function createToolCatalog(
     async (input: {
       botId: string;
       prompt: string;
+      launchValues?: Record<string, string>;
       title?: string;
       cwd?: string;
       workspaceId?: string;
@@ -4658,6 +4706,7 @@ function createToolCatalog(
           `Your Bot may only delegate to: ${allowedWorkers.join(", ")}.`,
         );
       }
+      const initialPrompt = applyBotLaunchFields(targetBot, input.prompt, input.launchValues);
       // The child carries the target Bot's identity in metadata, so the launch applies the Bot's
       // tool groups, skills, memory, and MCP allowlist the same as any session created from it.
       const callerAgent = resolveCallerAgent();
@@ -4680,7 +4729,7 @@ function createToolCatalog(
           kind: "mcp",
           provider: targetBot.provider,
           title: input.title ?? `${targetBot.name} worker`,
-          initialPrompt: input.prompt,
+          initialPrompt,
           config: {
             model: targetBot.model,
             systemPrompt: targetBot.systemPrompt,

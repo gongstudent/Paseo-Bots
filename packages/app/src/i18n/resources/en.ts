@@ -1373,6 +1373,18 @@ export const en = {
         deleteSessionsPartialFailed: "Failed to delete {{failed}} of {{total}} conversation(s).",
         localFilesUntouched: "Files on disk will not be changed.",
         confirmDelete: "Delete",
+        invokedFromBot: "From {{botName}}",
+        removeSnapshotTitle: "Remove snapshot?",
+        removeSnapshotMessage: 'Remove "{{title}}" from "{{botName}}"?',
+        removeSnapshotNote:
+          "Only hides this entry under the current Bot. The source session and other Bots are unaffected.",
+        removeProjectSnapshotTitle: "Remove project snapshot?",
+        removeProjectSnapshotMessage: 'Remove "{{projectName}}" from "{{botName}}"?',
+        removeProjectSnapshotNote:
+          "Only hides this project under the current Bot. Other Bots and files on disk are unaffected.",
+        removeSnapshotConfirm: "Remove snapshot",
+        removeSnapshotSuccess: "Snapshot removed from this Bot",
+        permanentDelete: "Delete permanently",
       },
       failed: "Sidebar view failed to load.",
       useDefault: "Use default view",

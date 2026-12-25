@@ -740,6 +740,40 @@ describe("Bot session tools", () => {
     expect(createAgentCommandMock).not.toHaveBeenCalled();
   });
 
+  test("spawn_bot_worker applies launchFields defaults, forwards launchValues, and rejects missing required fields", async () => {
+    const botWithFields: AgentProfile = {
+      id: "topic-scout",
+      name: "Topic Scout",
+      provider: "codex",
+      launchFields: [
+        { id: "niche", label: "Niche", type: "text", required: true },
+        {
+          id: "region",
+          label: "Region",
+          type: "select",
+          options: ["zh", "en"],
+          defaultValue: "zh",
+        },
+      ],
+    };
+    const { catalog } = botSessionCatalog({
+      profiles: [createBuiltinBotBuilderBot(), docsBot, botWithFields],
+    });
+    await expect(
+      catalog.executeTool("spawn_bot_worker", { botId: "topic-scout", prompt: "Find topics" }),
+    ).rejects.toThrow(/Missing required launch field/);
+
+    await catalog.executeTool("spawn_bot_worker", {
+      botId: "topic-scout",
+      prompt: "Find topics",
+      launchValues: { niche: "AI video" },
+    });
+    const input = createAgentCommandMock.mock.calls.at(-1)?.[1] as { initialPrompt: string };
+    expect(input.initialPrompt).toContain("- Niche (niche): AI video");
+    expect(input.initialPrompt).toContain("- Region (region): zh");
+    expect(input.initialPrompt).toContain("Find topics");
+  });
+
   test("spawn_bot_worker refuses an unknown target Bot and stays agent-scoped", async () => {
     const { catalog } = botSessionCatalog();
     await expect(

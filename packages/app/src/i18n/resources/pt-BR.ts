@@ -1391,6 +1391,18 @@ export const ptBR: TranslationResources = {
           "Não foi possível excluir {{failed}} de {{total}} conversa(s).",
         localFilesUntouched: "Os arquivos no disco não serão alterados.",
         confirmDelete: "Excluir",
+        invokedFromBot: "De {{botName}}",
+        removeSnapshotTitle: "Remover instantâneo?",
+        removeSnapshotMessage: 'Remover "{{title}}" apenas de "{{botName}}"?',
+        removeSnapshotNote:
+          "Oculta apenas esta entrada no Bot atual. A sessão de origem e os outros Bots não são afetados.",
+        removeProjectSnapshotTitle: "Remover instantâneo do projeto?",
+        removeProjectSnapshotMessage: 'Remover "{{projectName}}" apenas de "{{botName}}"?',
+        removeProjectSnapshotNote:
+          "Oculta apenas este projeto no Bot atual. Outros Bots e arquivos no disco permanecem intactos.",
+        removeSnapshotConfirm: "Remover instantâneo",
+        removeSnapshotSuccess: "Instantâneo removido deste Bot",
+        permanentDelete: "Excluir permanentemente",
       },
       failed: "Não foi possível carregar a visualização da barra lateral.",
       useDefault: "Usar visualização padrão",

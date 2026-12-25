@@ -15,7 +15,6 @@ import {
   getCurrentProjectRemoveReadiness,
   removeProjectFromHosts,
 } from "@/projects/project-remove";
-import { formatProjectRemoveConfirmationMessage } from "@/projects/use-remove-project";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { deriveWorkspacePaneState } from "@/screens/workspace/workspace-pane-state";
 import {
@@ -25,10 +24,11 @@ import {
 import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { buildNewWorkspaceRoute } from "@/utils/host-routes";
 import { getCurrentProjectRemoveImpact } from "@/workspace/archive-impact";
+import { useBotTreeSnapshotStore } from "./bot-tree/bot-tree-snapshot-store";
 import type { BotSidebarTreeAgentNode, BotSidebarTreeProjectNode } from "./bot-tree/bot-tree-model";
 
 export type SidebarDeleteTarget =
-  | { type: "delete-agent"; agent: BotSidebarTreeAgentNode }
+  | { type: "delete-agent"; bot: AgentProfile; agent: BotSidebarTreeAgentNode }
   | { type: "delete-project"; bot: AgentProfile; project: BotSidebarTreeProjectNode };
 
 export interface DeleteAgentClient {
@@ -156,7 +156,7 @@ export function SidebarDeleteConfirmModal({
 }): ReactElement {
   const targetKey =
     target.type === "delete-agent"
-      ? `agent:${target.agent.serverId}:${target.agent.agentId}`
+      ? `agent:${target.bot.id}:${target.agent.serverId}:${target.agent.agentId}`
       : `project:${target.bot.id}:${target.project.key}`;
   return (
     <SidebarDeleteConfirmContent
@@ -174,22 +174,24 @@ const noop = () => undefined;
 function resolveDeleteModalMeta(
   target: SidebarDeleteTarget,
   isRealProject: boolean,
-  t: (key: string) => string,
+  t: (key: string, options?: Record<string, unknown>) => string,
 ): { title: string; subtitle: string } {
   if (target.type === "delete-agent") {
     return {
-      title: t("sidebar.view.bots.deleteSessionTitle"),
-      subtitle: target.agent.title || t("sidebar.view.bots.agent"),
+      title: target.agent.isCrossBotSnapshot
+        ? t("sidebar.view.bots.removeSnapshotTitle")
+        : t("sidebar.view.bots.deleteSessionTitle"),
+      subtitle: `${target.bot.name} · ${target.agent.title || t("sidebar.view.bots.agent")}`,
     };
   }
   if (isRealProject) {
     return {
-      title: t("sidebar.view.bots.deleteWorkspaceTitle"),
-      subtitle: target.project.name,
+      title: t("sidebar.view.bots.removeProjectSnapshotTitle"),
+      subtitle: `${target.bot.name} · ${target.project.name}`,
     };
   }
   return {
-    title: t("sidebar.view.bots.deleteNoProjectTitle"),
+    title: t("sidebar.view.bots.removeProjectSnapshotTitle"),
     subtitle: `${target.bot.name} · ${t("sidebar.view.bots.noProjectGroup")}`,
   };
 }
@@ -209,11 +211,13 @@ function DeleteConfirmBody({
     return (
       <View style={styles.copyGroup}>
         <Text style={styles.message}>
-          {t("sidebar.view.bots.deleteSessionMessage", {
+          {t("sidebar.view.bots.removeSnapshotMessage", {
             title: target.agent.title || t("sidebar.view.bots.agent"),
+            botName: target.bot.name,
           })}
         </Text>
-        {target.agent.subagents.length > 0 ? (
+        <Text style={styles.note}>{t("sidebar.view.bots.removeSnapshotNote")}</Text>
+        {!target.agent.isCrossBotSnapshot && target.agent.subagents.length > 0 ? (
           <View style={styles.warningBox}>
             <Text style={styles.warningText}>
               {t("sidebar.view.bots.deleteSessionSubagentsWarning", {
@@ -231,11 +235,12 @@ function DeleteConfirmBody({
     return (
       <View style={styles.copyGroup}>
         <Text style={styles.message}>
-          {formatProjectRemoveConfirmationMessage(t, {
+          {t("sidebar.view.bots.removeProjectSnapshotMessage", {
             projectName: target.project.name,
-            impact: projectImpact,
+            botName: target.bot.name,
           })}
         </Text>
+        <Text style={styles.note}>{t("sidebar.view.bots.removeProjectSnapshotNote")}</Text>
         {projectImpact.runningAgentCount > 0 ? (
           <View style={styles.warningBox}>
             <Text style={styles.warningText}>
@@ -252,8 +257,8 @@ function DeleteConfirmBody({
   return (
     <View style={styles.copyGroup}>
       <Text style={styles.message}>
-        {t("sidebar.view.bots.deleteNoProjectMessage", {
-          count: target.project.agents.length,
+        {t("sidebar.view.bots.removeProjectSnapshotMessage", {
+          projectName: t("sidebar.view.bots.noProjectGroup"),
           botName: target.bot.name,
         })}
       </Text>
@@ -421,6 +426,20 @@ function SidebarDeleteConfirmContent({
     return null;
   }, [activeSelection, fallbackServerId, navigateAway, projectEntry, t, target]);
 
+  const isCrossBotSnapshot =
+    target.type === "delete-agent" && target.agent.isCrossBotSnapshot === true;
+
+  const handleRemoveSnapshot = useCallback(() => {
+    const store = useBotTreeSnapshotStore.getState();
+    if (target.type === "delete-agent") {
+      store.hideAgentSnapshot(target.bot.id, target.agent.key);
+    } else {
+      store.hideProjectSnapshot(target.bot.id, target.project.key);
+    }
+    toast.show(t("sidebar.view.bots.removeSnapshotSuccess"), { variant: "success" });
+    onClose();
+  }, [onClose, t, target, toast]);
+
   const handleConfirm = useCallback(async () => {
     if (pending) return;
     setPending(true);
@@ -465,18 +484,28 @@ function SidebarDeleteConfirmContent({
         >
           {t("common.actions.cancel")}
         </Button>
+        {!isCrossBotSnapshot ? (
+          <Button
+            variant="destructive"
+            loading={pending}
+            disabled={pending}
+            onPress={handleConfirmPress}
+            testID="sidebar-delete-permanent"
+          >
+            {t("sidebar.view.bots.permanentDelete")}
+          </Button>
+        ) : null}
         <Button
-          variant="destructive"
-          loading={pending}
+          variant="default"
           disabled={pending}
-          onPress={handleConfirmPress}
+          onPress={handleRemoveSnapshot}
           testID="sidebar-delete-confirm"
         >
-          {t("sidebar.view.bots.confirmDelete")}
+          {t("sidebar.view.bots.removeSnapshotConfirm")}
         </Button>
       </View>
     ),
-    [handleConfirmPress, onClose, pending, t],
+    [handleConfirmPress, handleRemoveSnapshot, isCrossBotSnapshot, onClose, pending, t],
   );
 
   return (

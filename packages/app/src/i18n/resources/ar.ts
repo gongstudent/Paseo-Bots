@@ -1362,6 +1362,18 @@ export const ar: TranslationResources = {
         deleteSessionsPartialFailed: "تعذر حذف {{failed}} من أصل {{total}} محادثة.",
         localFilesUntouched: "لن تتغير الملفات الموجودة على القرص.",
         confirmDelete: "حذف",
+        invokedFromBot: "من {{botName}}",
+        removeSnapshotTitle: "إزالة اللقطة؟",
+        removeSnapshotMessage: 'إزالة "{{title}}" من "{{botName}}" فقط؟',
+        removeSnapshotNote:
+          "يُخفي هذا الإدخال تحت البوت الحالي فقط. تبقى الجلسة الأصلية والبوتات الأخرى دون تغيير.",
+        removeProjectSnapshotTitle: "إزالة لقطة المشروع؟",
+        removeProjectSnapshotMessage: 'إزالة "{{projectName}}" من "{{botName}}" فقط؟',
+        removeProjectSnapshotNote:
+          "يُخفي المشروع تحت البوت الحالي فقط دون التأثير على البوتات الأخرى أو الملفات.",
+        removeSnapshotConfirm: "إزالة اللقطة",
+        removeSnapshotSuccess: "تمت إزالة اللقطة من هذا البوت",
+        permanentDelete: "حذف نهائي",
       },
       failed: "تعذر تحميل عرض الشريط الجانبي.",
       useDefault: "استخدام العرض الافتراضي",

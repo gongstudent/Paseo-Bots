@@ -1368,6 +1368,18 @@ export const ko: TranslationResources = {
         deleteSessionsPartialFailed: "대화 {{total}}개 중 {{failed}}개를 삭제하지 못했습니다.",
         localFilesUntouched: "디스크의 파일은 변경되지 않습니다.",
         confirmDelete: "삭제",
+        invokedFromBot: "{{botName}}에서 호출됨",
+        removeSnapshotTitle: "스냅샷을 제거할까요?",
+        removeSnapshotMessage: '"{{botName}}"에서 "{{title}}"만 제거할까요?',
+        removeSnapshotNote:
+          "현재 봇의 보기에서만 숨깁니다. 원본 세션과 다른 봇은 영향을 받지 않습니다.",
+        removeProjectSnapshotTitle: "프로젝트 스냅샷을 제거할까요?",
+        removeProjectSnapshotMessage: '"{{botName}}"에서 "{{projectName}}"만 제거할까요?',
+        removeProjectSnapshotNote:
+          "현재 봇의 보기에서만 숨깁니다. 다른 봇과 로컬 파일은 그대로 유지됩니다.",
+        removeSnapshotConfirm: "스냅샷만 제거",
+        removeSnapshotSuccess: "이 봇에서 스냅샷을 제거했습니다",
+        permanentDelete: "영구 삭제",
       },
       failed: "사이드바 보기를 불러오지 못했습니다.",
       useDefault: "기본 보기 사용",

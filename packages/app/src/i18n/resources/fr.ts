@@ -1395,6 +1395,18 @@ export const fr: TranslationResources = {
           "Impossible de supprimer {{failed}} sur {{total}} conversation(s).",
         localFilesUntouched: "Les fichiers sur le disque ne seront pas modifiés.",
         confirmDelete: "Supprimer",
+        invokedFromBot: "Depuis {{botName}}",
+        removeSnapshotTitle: "Retirer l'instantané ?",
+        removeSnapshotMessage: 'Retirer "{{title}}" uniquement de "{{botName}}" ?',
+        removeSnapshotNote:
+          "Masque uniquement cette entrée sous le Bot actuel. La session source et les autres Bots restent intacts.",
+        removeProjectSnapshotTitle: "Retirer l'instantané du projet ?",
+        removeProjectSnapshotMessage: 'Retirer "{{projectName}}" uniquement de "{{botName}}" ?',
+        removeProjectSnapshotNote:
+          "Masque uniquement ce projet sous le Bot actuel. Les autres Bots et les fichiers restent intacts.",
+        removeSnapshotConfirm: "Retirer l'instantané",
+        removeSnapshotSuccess: "Instantané retiré de ce Bot",
+        permanentDelete: "Supprimer définitivement",
       },
       failed: "Impossible de charger la vue de la barre latérale.",
       useDefault: "Utiliser la vue par défaut",

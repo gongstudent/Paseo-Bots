@@ -293,4 +293,70 @@ describe("buildBotSidebarTreeModel", () => {
     expect(withLegacy.bots.some((bot) => bot.isFallback && bot.name === "Video Studio")).toBe(true);
     expect(withCustomOnly.bots.some((bot) => bot.isFallback)).toBe(false);
   });
+
+  it("shows cross-Bot child calls in the target Bot tree and hides snapshots per Bot only", () => {
+    const repoWorkspace = workspace({
+      workspaceId: "repo-workspace",
+      projectViewKey: "repo",
+      projectName: "Paseo",
+    });
+    const docsMain = agent({
+      id: "docs-main",
+      title: "Draft docs",
+      workspaceId: repoWorkspace.workspaceId,
+      metadata: { agentProfileId: "docs" },
+    });
+    const videoWorker = agent({
+      id: "video-worker",
+      title: "Render explainer",
+      parentAgentId: docsMain.id,
+      workspaceId: repoWorkspace.workspaceId,
+      metadata: { agentProfileId: BUILTIN_VIDEO_BOT_ID },
+      labels: { "paseo.parent-agent-id": docsMain.id, "paseo.parent-server-id": SERVER_ID },
+    });
+    const input = {
+      serverId: SERVER_ID,
+      bots,
+      projects: [project("repo", "Paseo", [repoWorkspace])],
+      unownedWorkspaces: [],
+      sessions: sessionState([docsMain, videoWorker]),
+      providerSubagents: providerState(),
+    };
+
+    const model = buildBotSidebarTreeModel(input);
+    const docsNode = model.bots.find((bot) => bot.id === "docs");
+    const videoNode = model.bots.find((bot) => bot.id === BUILTIN_VIDEO_BOT_ID);
+    expect(docsNode?.projects[0]?.agents[0]?.subagents.map((s) => s.id)).toEqual(["video-worker"]);
+    expect(videoNode?.projects[0]?.agents).toMatchObject([
+      {
+        agentId: "video-worker",
+        isCrossBotSnapshot: true,
+        sourceBotName: "Docs",
+      },
+    ]);
+
+    const afterSnapshotHide = buildBotSidebarTreeModel({
+      ...input,
+      hiddenSnapshots: {
+        hiddenAgentKeysByBot: { [BUILTIN_VIDEO_BOT_ID]: [`${SERVER_ID}:video-worker`] },
+      },
+    });
+    expect(agentIdsForBot(afterSnapshotHide, BUILTIN_VIDEO_BOT_ID)).toEqual([]);
+    expect(
+      afterSnapshotHide.bots
+        .find((bot) => bot.id === "docs")
+        ?.projects[0]?.agents[0]?.subagents.map((s) => s.id),
+    ).toEqual(["video-worker"]);
+
+    const afterProjectHide = buildBotSidebarTreeModel({
+      ...input,
+      hiddenSnapshots: {
+        hiddenProjectKeysByBot: { [BUILTIN_VIDEO_BOT_ID]: ["repo"] },
+      },
+    });
+    expect(afterProjectHide.bots.find((bot) => bot.id === BUILTIN_VIDEO_BOT_ID)?.projects).toEqual(
+      [],
+    );
+    expect(afterProjectHide.bots.find((bot) => bot.id === "docs")?.projects).toHaveLength(1);
+  });
 });

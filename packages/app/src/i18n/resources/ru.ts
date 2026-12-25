@@ -1379,6 +1379,18 @@ export const ru: TranslationResources = {
         deleteSessionsPartialFailed: "Не удалось удалить {{failed}} из {{total}} диалог(ов).",
         localFilesUntouched: "Файлы на диске не будут изменены.",
         confirmDelete: "Удалить",
+        invokedFromBot: "Из {{botName}}",
+        removeSnapshotTitle: "Убрать снимок?",
+        removeSnapshotMessage: 'Убрать "{{title}}" только из "{{botName}}"?',
+        removeSnapshotNote:
+          "Скрывает только эту запись в текущем боте. Исходный диалог и другие боты не затрагиваются.",
+        removeProjectSnapshotTitle: "Убрать снимок проекта?",
+        removeProjectSnapshotMessage: 'Убрать "{{projectName}}" только из "{{botName}}"?',
+        removeProjectSnapshotNote:
+          "Скрывает только этот проект в текущем боте. Другие боты и файлы на диске не затрагиваются.",
+        removeSnapshotConfirm: "Убрать снимок",
+        removeSnapshotSuccess: "Снимок убран из этого бота",
+        permanentDelete: "Удалить навсегда",
       },
       failed: "Не удалось загрузить вид боковой панели.",
       useDefault: "Использовать стандартный вид",

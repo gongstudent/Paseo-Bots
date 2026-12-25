@@ -1376,6 +1376,18 @@ export const ja: TranslationResources = {
         deleteSessionsPartialFailed: "{{total}} 件中 {{failed}} 件の会話を削除できませんでした。",
         localFilesUntouched: "ディスク上のファイルは変更されません。",
         confirmDelete: "削除",
+        invokedFromBot: "{{botName}} から呼び出し",
+        removeSnapshotTitle: "スナップショットを削除しますか？",
+        removeSnapshotMessage: "「{{botName}}」から「{{title}}」のみを外しますか？",
+        removeSnapshotNote:
+          "現在の Bot 上の表示のみを外します。元のセッションや他の Bot には影響しません。",
+        removeProjectSnapshotTitle: "プロジェクトのスナップショットを外しますか？",
+        removeProjectSnapshotMessage: "「{{botName}}」から「{{projectName}}」のみを外しますか？",
+        removeProjectSnapshotNote:
+          "現在の Bot 上の表示のみを外します。他の Bot やローカルファイルはそのまま残ります。",
+        removeSnapshotConfirm: "スナップショットのみ削除",
+        removeSnapshotSuccess: "この Bot からスナップショットを外しました",
+        permanentDelete: "完全に削除",
       },
       failed: "サイドバーのビューを読み込めませんでした。",
       useDefault: "デフォルトのビューを使用",
