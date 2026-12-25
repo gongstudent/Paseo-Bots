@@ -302,12 +302,25 @@ describe("Breezeblue client and listings", () => {
     );
   });
 
-  test("extracts previewUrl from voice summary fields", async () => {
+  test("extracts previewUrl and normalizes array tone and null metadata fields", async () => {
     const { fetch } = recordingFetch(() =>
       jsonResponse({
         voices: [
-          { voice_id: "v1", name: "One", preview_url: "https://cdn.example/1.mp3" },
-          { voice_id: "v2", name: "Two", sampleUrl: "https://cdn.example/2.mp3" },
+          {
+            voice_id: "v1",
+            name: "One",
+            tone: ["calm", "friendly"],
+            accent: null,
+            gender: null,
+            age: null,
+            preview_url: "https://cdn.example/1.mp3",
+          },
+          {
+            voice_id: "v2",
+            name: "Two",
+            tone: [],
+            sampleUrl: "https://cdn.example/2.mp3",
+          },
         ],
       }),
     );
@@ -316,6 +329,11 @@ describe("Breezeblue client and listings", () => {
       "https://cdn.example/1.mp3",
       "https://cdn.example/2.mp3",
     ]);
+    expect(result.voices[0]?.tone).toBe("calm, friendly");
+    expect(result.voices[0]?.accent).toBeUndefined();
+    expect(result.voices[0]?.gender).toBeUndefined();
+    expect(result.voices[0]?.age).toBeUndefined();
+    expect(result.voices[1]?.tone).toBeUndefined();
   });
 });
 

@@ -4322,20 +4322,31 @@ export class Session {
         ...(msg.search ? { search: msg.search } : {}),
         pageSize: msg.pageSize ?? 50,
       });
+      const readOptionalWireString = (value: unknown): string | undefined =>
+        typeof value === "string" && value.trim() ? value : undefined;
       this.emit({
         type: "video.breezeblue.voices.list.response",
         payload: {
           requestId: msg.requestId,
-          voices: result.voices.map((voice) => ({
-            voiceId: voice.voiceId,
-            ...(voice.name ? { name: voice.name } : {}),
-            ...(voice.languageCode ? { languageCode: voice.languageCode } : {}),
-            ...(voice.gender ? { gender: voice.gender } : {}),
-            ...(voice.age ? { age: voice.age } : {}),
-            ...(voice.tone ? { tone: voice.tone } : {}),
-            ...(voice.accent ? { accent: voice.accent } : {}),
-            ...(voice.previewUrl ? { previewUrl: voice.previewUrl } : {}),
-          })),
+          voices: result.voices.map((voice) => {
+            const name = readOptionalWireString(voice.name);
+            const languageCode = readOptionalWireString(voice.languageCode);
+            const gender = readOptionalWireString(voice.gender);
+            const age = readOptionalWireString(voice.age);
+            const tone = readOptionalWireString(voice.tone);
+            const accent = readOptionalWireString(voice.accent);
+            const previewUrl = readOptionalWireString(voice.previewUrl);
+            return {
+              voiceId: voice.voiceId,
+              ...(name ? { name } : {}),
+              ...(languageCode ? { languageCode } : {}),
+              ...(gender ? { gender } : {}),
+              ...(age ? { age } : {}),
+              ...(tone ? { tone } : {}),
+              ...(accent ? { accent } : {}),
+              ...(previewUrl ? { previewUrl } : {}),
+            };
+          }),
           hasMore: result.hasMore,
           error: null,
         },

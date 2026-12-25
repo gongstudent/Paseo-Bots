@@ -249,25 +249,36 @@ export async function listBreezeblueVoices(
     const voiceId =
       readString(entry, "voice_id") ?? readString(entry, "voiceId") ?? readString(entry, "id");
     if (!voiceId) return [];
-    return [
-      {
-        ...entry,
-        voiceId,
-        ...optional("name", readString(entry, "name")),
-        ...optional("languageCode", readString(entry, "language_code")),
-        ...optional("gender", readString(entry, "gender")),
-        ...optional("age", readString(entry, "age")),
-        ...optional("tone", readString(entry, "tone")),
-        ...optional("accent", readString(entry, "accent")),
-        ...optional(
-          "previewUrl",
-          readString(entry, "preview_url") ??
-            readString(entry, "previewUrl") ??
-            readString(entry, "sample_url") ??
-            readString(entry, "sampleUrl"),
-        ),
-      },
-    ];
+    const name = readString(entry, "name");
+    const languageCode = readString(entry, "language_code");
+    const gender = readString(entry, "gender");
+    const age = readString(entry, "age");
+    const tone = readStringOrList(entry, "tone");
+    const accent = readString(entry, "accent");
+    const previewUrl =
+      readString(entry, "preview_url") ??
+      readString(entry, "previewUrl") ??
+      readString(entry, "sample_url") ??
+      readString(entry, "sampleUrl");
+    const normalized: BreezeblueVoice = {
+      ...entry,
+      voiceId,
+      ...optional("name", name),
+      ...optional("languageCode", languageCode),
+      ...optional("gender", gender),
+      ...optional("age", age),
+      ...optional("tone", tone),
+      ...optional("accent", accent),
+      ...optional("previewUrl", previewUrl),
+    };
+    if (!name) delete normalized.name;
+    if (!languageCode) delete normalized.languageCode;
+    if (!gender) delete normalized.gender;
+    if (!age) delete normalized.age;
+    if (!tone) delete normalized.tone;
+    if (!accent) delete normalized.accent;
+    if (!previewUrl) delete normalized.previewUrl;
+    return [normalized];
   });
   const hasMore = isRecord(body) ? body.has_more === true || Boolean(body.next_page_token) : false;
   const nextPageToken = isRecord(body) ? readString(body, "next_page_token") : undefined;
@@ -855,6 +866,21 @@ function optional<K extends string, V>(key: K, value: V | undefined): Partial<Re
 function readString(record: Record<string, unknown>, key: string): string | undefined {
   const value = record[key];
   return typeof value === "string" && value.trim() ? value : undefined;
+}
+
+function readStringOrList(record: Record<string, unknown>, key: string): string | undefined {
+  const value = record[key];
+  if (typeof value === "string") {
+    return value.trim() ? value : undefined;
+  }
+  if (Array.isArray(value)) {
+    const items = value
+      .filter((item): item is string => typeof item === "string")
+      .map((item) => item.trim())
+      .filter(Boolean);
+    return items.length > 0 ? items.join(", ") : undefined;
+  }
+  return undefined;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
