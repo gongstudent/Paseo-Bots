@@ -5904,6 +5904,40 @@ export class DaemonClientCore {
     });
   }
 
+  async listBreezeblueVoices(
+    input: {
+      voiceType?: "default" | "personal";
+      languageCode?: string;
+      search?: string;
+      pageSize?: number;
+    } = {},
+    options: { requestId?: string; signal?: AbortSignal; timeout?: number } = {},
+  ) {
+    return this.sendNamespacedCorrelatedSessionRequest<"video.breezeblue.voices.list.response">({
+      requestId: options.requestId,
+      signal: options.signal,
+      timeout: options.timeout,
+      message: { type: "video.breezeblue.voices.list.request", ...input },
+    });
+  }
+
+  async previewBreezeblueVoice(
+    input: {
+      voiceId: string;
+      text?: string;
+      modelId?: string;
+      languageCode?: string;
+    },
+    options: { requestId?: string; signal?: AbortSignal; timeout?: number } = {},
+  ) {
+    return this.sendNamespacedCorrelatedSessionRequest<"video.breezeblue.voice.preview.response">({
+      requestId: options.requestId,
+      signal: options.signal,
+      timeout: options.timeout,
+      message: { type: "video.breezeblue.voice.preview.request", ...input },
+    });
+  }
+
   async listBotTriggers(
     options: BotRequestOptions & { botId?: string } = {},
   ): Promise<BotTriggersListPayload> {

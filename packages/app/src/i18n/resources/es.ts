@@ -3616,6 +3616,41 @@ export const es: TranslationResources = {
           save: "Guardar",
           saving: "Guardando...",
           saveFailed: "No se pudieron guardar los ajustes de Breezeblue.",
+          gallery: {
+            title: "Galería de voces",
+            subtitle:
+              "Escucha las voces de Breezeblue y elige una predeterminada para narraciones.",
+            openButton: "Explorar y escuchar voces",
+            searchPlaceholder: "Buscar por nombre, ID, idioma, tono o acento...",
+            samplePlaceholder: "Opcional: texto de prueba personalizado...",
+            defaultSampleText:
+              "Hola, esta es una vista previa rápida de esta voz para tu próximo video.",
+            refresh: "Actualizar",
+            loading: "Cargando voces...",
+            loadFailed: "No se pudieron cargar las voces de Breezeblue.",
+            empty: "Ninguna voz coincide con los filtros.",
+            missingApiKey:
+              "Agrega una clave API de Breezeblue en Ajustes → Herramientas → Breezeblue TTS para explorar y escuchar voces.",
+            preview: "Escuchar",
+            stop: "Detener",
+            previewFailed: "No se pudo reproducir la vista previa.",
+            playbackUnsupported:
+              "La reproducción de vista previa solo está disponible en web y escritorio.",
+            copyId: "Copiar",
+            copied: "ID de voz copiado al portapapeles.",
+            copyFailed: "No se pudo copiar el ID de voz.",
+            setDefault: "Usar por defecto",
+            currentDefault: "Predeterminada",
+            defaultBadge: "Predeterminada",
+            defaultSaved: "Voz predeterminada establecida en {{voice}}.",
+            filters: {
+              all: "Todas",
+              zh: "Chino",
+              en: "Inglés",
+              default: "Predefinidas",
+              personal: "Personales",
+            },
+          },
         },
       },
       orchestration: {

@@ -56,6 +56,11 @@ import {
   type AgentQueueBackend,
 } from "./session/agent-queue-source.js";
 import { handleSyncRequest } from "./sync/index.js";
+import {
+  breezeblueClientFromConfig,
+  listBreezeblueVoices,
+  synthesizeBreezebluePreview,
+} from "./video-tools/index.js";
 import { legacyWireEpoch, readLegacyWireCursor } from "./session/legacy-rewind-epoch/index.js";
 import { v4 as uuidv4 } from "uuid";
 import { lstat, mkdir, mkdtemp, rename, rm, stat } from "node:fs/promises";
@@ -3822,6 +3827,10 @@ export class Session {
           },
         });
         return undefined;
+      case "video.breezeblue.voices.list.request":
+        return this.handleBreezeblueVoicesListRequest(msg);
+      case "video.breezeblue.voice.preview.request":
+        return this.handleBreezeblueVoicePreviewRequest(msg);
       case "set_daemon_config_request":
         let previousProfiles: ReadonlyMap<string, AgentProfile> = new Map();
         return this.daemonConfigStore
@@ -4299,6 +4308,89 @@ export class Session {
       this.onLifecycleIntent(intent);
     } catch (error) {
       this.sessionLogger.error({ err: error, intent }, "Lifecycle intent handler failed");
+    }
+  }
+
+  private async handleBreezeblueVoicesListRequest(
+    msg: Extract<SessionInboundMessage, { type: "video.breezeblue.voices.list.request" }>,
+  ): Promise<void> {
+    try {
+      const client = breezeblueClientFromConfig(this.daemonConfigStore.getBreezeblueConfig());
+      const result = await listBreezeblueVoices(client, {
+        ...(msg.voiceType ? { voiceType: msg.voiceType } : {}),
+        ...(msg.languageCode ? { languageCode: msg.languageCode } : {}),
+        ...(msg.search ? { search: msg.search } : {}),
+        pageSize: msg.pageSize ?? 50,
+      });
+      this.emit({
+        type: "video.breezeblue.voices.list.response",
+        payload: {
+          requestId: msg.requestId,
+          voices: result.voices.map((voice) => ({
+            voiceId: voice.voiceId,
+            ...(voice.name ? { name: voice.name } : {}),
+            ...(voice.languageCode ? { languageCode: voice.languageCode } : {}),
+            ...(voice.gender ? { gender: voice.gender } : {}),
+            ...(voice.age ? { age: voice.age } : {}),
+            ...(voice.tone ? { tone: voice.tone } : {}),
+            ...(voice.accent ? { accent: voice.accent } : {}),
+            ...(voice.previewUrl ? { previewUrl: voice.previewUrl } : {}),
+          })),
+          hasMore: result.hasMore,
+          error: null,
+        },
+      });
+    } catch (error) {
+      this.emit({
+        type: "video.breezeblue.voices.list.response",
+        payload: {
+          requestId: msg.requestId,
+          voices: [],
+          hasMore: false,
+          error: error instanceof Error ? error.message : String(error),
+        },
+      });
+    }
+  }
+
+  private async handleBreezeblueVoicePreviewRequest(
+    msg: Extract<SessionInboundMessage, { type: "video.breezeblue.voice.preview.request" }>,
+  ): Promise<void> {
+    try {
+      const config = this.daemonConfigStore.getBreezeblueConfig();
+      const client = breezeblueClientFromConfig(config);
+      const previewText =
+        msg.text?.trim() || "你好，欢迎使用 Paseo Bots，这是一段 Breezeblue 音色试听。";
+      const result = await synthesizeBreezebluePreview(client, {
+        cacheDir: join(this.paseoHome, "cache", "breezeblue-previews"),
+        voiceId: msg.voiceId,
+        text: previewText,
+        ...(msg.modelId || config.defaultModelId
+          ? { modelId: msg.modelId || config.defaultModelId }
+          : {}),
+        ...(msg.languageCode ? { languageCode: msg.languageCode } : {}),
+      });
+      this.emit({
+        type: "video.breezeblue.voice.preview.response",
+        payload: {
+          requestId: msg.requestId,
+          voiceId: msg.voiceId,
+          audioDataUrl: result.audioDataUrl,
+          cached: result.cached,
+          error: null,
+        },
+      });
+    } catch (error) {
+      this.emit({
+        type: "video.breezeblue.voice.preview.response",
+        payload: {
+          requestId: msg.requestId,
+          voiceId: msg.voiceId,
+          audioDataUrl: null,
+          cached: false,
+          error: error instanceof Error ? error.message : String(error),
+        },
+      });
     }
   }
 

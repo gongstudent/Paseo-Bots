@@ -3,6 +3,7 @@ import { ScrollView, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { AgentProfile } from "@getpaseo/protocol/agent-profile";
+import AudioLines from "lucide-react-native/icons/audio-lines";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import Clock from "lucide-react-native/icons/clock";
@@ -74,6 +75,7 @@ export interface BotSidebarTreeProps {
 export type BotSidebarAction =
   | { type: "memory"; bot: AgentProfile; projectId?: string; projectName?: string }
   | { type: "triggers"; bot: AgentProfile }
+  | { type: "voices"; bot: AgentProfile }
   | {
       type: "handoff";
       source: { serverId: string; agentId: string; workspaceId: string };
@@ -366,6 +368,12 @@ function BotActions({
     () => onBotAction({ type: "triggers", bot: bot.bot }),
     [bot.bot, onBotAction],
   );
+  const handleVoices = useCallback(
+    () => onBotAction({ type: "voices", bot: bot.bot }),
+    [bot.bot, onBotAction],
+  );
+  const supportsVideoVoices =
+    bot.id === "video-studio" || (bot.bot.toolGroups?.includes("video") ?? false);
   return (
     <View style={[styles.actions, !actionsVisible ? styles.hiddenActions : styles.visibleActions]}>
       <BotStartAction
@@ -376,6 +384,14 @@ function BotActions({
         onStartNewSession={onStartNewSession}
       />
       <BotConfigAction bot={bot} onEdit={onEdit} />
+      {supportsVideoVoices ? (
+        <IconAction
+          label={t("settings.host.tools.breezeblueTts.gallery.title")}
+          icon={AudioLines}
+          testID={`sidebar-bot-voices-${bot.id}`}
+          onPress={handleVoices}
+        />
+      ) : null}
       <IconAction
         label={t("botEnhancements.memory.title")}
         icon={Brain}

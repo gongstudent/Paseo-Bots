@@ -4156,6 +4156,54 @@ export const BotMemoryGetRequestSchema = z.object({
   projectId: z.string().optional(),
   requestId: z.string(),
 });
+
+export const VideoBreezeblueVoiceSummarySchema = z.object({
+  voiceId: z.string(),
+  name: z.string().optional(),
+  languageCode: z.string().optional(),
+  gender: z.string().optional(),
+  age: z.string().optional(),
+  tone: z.string().optional(),
+  accent: z.string().optional(),
+  previewUrl: z.string().optional(),
+});
+
+export const VideoBreezeblueVoicesListRequestSchema = z.object({
+  type: z.literal("video.breezeblue.voices.list.request"),
+  voiceType: z.enum(["default", "personal"]).optional(),
+  languageCode: z.string().optional(),
+  search: z.string().optional(),
+  pageSize: z.number().int().min(1).max(100).optional(),
+  requestId: z.string(),
+});
+export const VideoBreezeblueVoicesListResponseSchema = z.object({
+  type: z.literal("video.breezeblue.voices.list.response"),
+  payload: z.object({
+    voices: z.array(VideoBreezeblueVoiceSummarySchema),
+    hasMore: z.boolean(),
+    error: z.string().nullable(),
+    requestId: z.string(),
+  }),
+});
+
+export const VideoBreezeblueVoicePreviewRequestSchema = z.object({
+  type: z.literal("video.breezeblue.voice.preview.request"),
+  voiceId: z.string().min(1),
+  text: z.string().max(240).optional(),
+  modelId: z.string().optional(),
+  languageCode: z.string().optional(),
+  requestId: z.string(),
+});
+export const VideoBreezeblueVoicePreviewResponseSchema = z.object({
+  type: z.literal("video.breezeblue.voice.preview.response"),
+  payload: z.object({
+    voiceId: z.string(),
+    audioDataUrl: z.string().nullable(),
+    cached: z.boolean(),
+    error: z.string().nullable(),
+    requestId: z.string(),
+  }),
+});
 export const BotMemoryGetResponseSchema = z.object({
   type: z.literal("bot.memory.get.response"),
   payload: z.object({
@@ -4307,6 +4355,19 @@ export type BotSkillsDiscoverRequest = z.infer<typeof BotSkillsDiscoverRequestSc
 export type BotSkillsDiscoverResponse = z.infer<typeof BotSkillsDiscoverResponseSchema>;
 export type BotMemoryGetRequest = z.infer<typeof BotMemoryGetRequestSchema>;
 export type BotMemoryGetResponse = z.infer<typeof BotMemoryGetResponseSchema>;
+export type VideoBreezeblueVoiceSummary = z.infer<typeof VideoBreezeblueVoiceSummarySchema>;
+export type VideoBreezeblueVoicesListRequest = z.infer<
+  typeof VideoBreezeblueVoicesListRequestSchema
+>;
+export type VideoBreezeblueVoicesListResponse = z.infer<
+  typeof VideoBreezeblueVoicesListResponseSchema
+>;
+export type VideoBreezeblueVoicePreviewRequest = z.infer<
+  typeof VideoBreezeblueVoicePreviewRequestSchema
+>;
+export type VideoBreezeblueVoicePreviewResponse = z.infer<
+  typeof VideoBreezeblueVoicePreviewResponseSchema
+>;
 export type BotMemorySetRequest = z.infer<typeof BotMemorySetRequestSchema>;
 export type BotMemorySetResponse = z.infer<typeof BotMemorySetResponseSchema>;
 export type BotSopApplyRequest = z.infer<typeof BotSopApplyRequestSchema>;
@@ -4352,6 +4413,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   BotContextPreviewRequestSchema,
   BotSkillsDiscoverRequestSchema,
   BotMemoryGetRequestSchema,
+  VideoBreezeblueVoicesListRequestSchema,
+  VideoBreezeblueVoicePreviewRequestSchema,
   BotMemorySetRequestSchema,
   BotSopApplyRequestSchema,
   BotHandoffRequestSchema,
@@ -8853,6 +8916,8 @@ export const SessionOutboundMessageSchema = z.discriminatedUnion("type", [
   BotContextPreviewResponseSchema,
   BotSkillsDiscoverResponseSchema,
   BotMemoryGetResponseSchema,
+  VideoBreezeblueVoicesListResponseSchema,
+  VideoBreezeblueVoicePreviewResponseSchema,
   BotMemorySetResponseSchema,
   BotSopApplyResponseSchema,
   BotHandoffResponseSchema,

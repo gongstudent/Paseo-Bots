@@ -29,6 +29,7 @@ export {
   listBreezeblueModels,
   listBreezeblueVoices,
   splitBreezeblueText,
+  synthesizeBreezebluePreview,
   synthesizeBreezeblueSpeech,
 } from "./breezeblue.js";
 export type {
@@ -37,6 +38,8 @@ export type {
   BreezeblueListVoicesOptions,
   BreezeblueModel,
   BreezeblueOutputFormat,
+  BreezebluePreviewRequest,
+  BreezebluePreviewResult,
   BreezeblueSynthesisRequest,
   BreezeblueSynthesisResult,
   BreezeblueTalkcraftTimestamps,

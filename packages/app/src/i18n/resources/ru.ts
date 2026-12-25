@@ -3608,6 +3608,41 @@ export const ru: TranslationResources = {
           save: "Сохранить",
           saving: "Сохранение...",
           saveFailed: "Не удалось сохранить настройки Breezeblue.",
+          gallery: {
+            title: "Галерея голосов",
+            subtitle:
+              "Прослушайте голоса Breezeblue и выберите голос по умолчанию для озвучки видео.",
+            openButton: "Выбрать и прослушать голоса",
+            searchPlaceholder: "Поиск по имени, ID, языку, тону или акценту...",
+            samplePlaceholder: "Необязательно: свой текст для прослушивания...",
+            defaultSampleText:
+              "Привет, это короткий пример звучания этого голоса для вашего следующего видео.",
+            refresh: "Обновить",
+            loading: "Загрузка голосов...",
+            loadFailed: "Не удалось загрузить голоса Breezeblue.",
+            empty: "Нет голосов, подходящих под фильтры.",
+            missingApiKey:
+              "Добавьте API-ключ Breezeblue в Настройки → Инструменты → Breezeblue TTS, чтобы просматривать и слушать голоса.",
+            preview: "Слушать",
+            stop: "Стоп",
+            previewFailed: "Не удалось воспроизвести пример голоса.",
+            playbackUnsupported:
+              "Воспроизведение аудиопримеров доступно только в веб- и настольной версиях.",
+            copyId: "Копировать",
+            copied: "ID голоса скопирован в буфер обмена.",
+            copyFailed: "Не удалось скопировать ID голоса.",
+            setDefault: "По умолчанию",
+            currentDefault: "По умолчанию",
+            defaultBadge: "По умолчанию",
+            defaultSaved: "Голос по умолчанию установлен: {{voice}}.",
+            filters: {
+              all: "Все",
+              zh: "Китайский",
+              en: "Английский",
+              default: "Предустановленные",
+              personal: "Личные",
+            },
+          },
         },
       },
       orchestration: {

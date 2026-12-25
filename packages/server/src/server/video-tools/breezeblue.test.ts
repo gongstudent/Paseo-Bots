@@ -14,6 +14,7 @@ import {
   listBreezeblueModels,
   listBreezeblueVoices,
   splitBreezeblueText,
+  synthesizeBreezebluePreview,
   synthesizeBreezeblueSpeech,
   type BreezeblueClient,
   type BreezeblueWordTimestamp,
@@ -299,6 +300,69 @@ describe("Breezeblue client and listings", () => {
     await expect(listBreezeblueVoices(CLIENT, { fetch: unreachable })).rejects.toThrow(
       /Could not reach Breezeblue at https:\/\/api\.breeze\.blue.*ECONNREFUSED/,
     );
+  });
+
+  test("extracts previewUrl from voice summary fields", async () => {
+    const { fetch } = recordingFetch(() =>
+      jsonResponse({
+        voices: [
+          { voice_id: "v1", name: "One", preview_url: "https://cdn.example/1.mp3" },
+          { voice_id: "v2", name: "Two", sampleUrl: "https://cdn.example/2.mp3" },
+        ],
+      }),
+    );
+    const result = await listBreezeblueVoices(CLIENT, { fetch });
+    expect(result.voices.map((voice) => voice.previewUrl)).toEqual([
+      "https://cdn.example/1.mp3",
+      "https://cdn.example/2.mp3",
+    ]);
+  });
+});
+
+describe("synthesizeBreezebluePreview", () => {
+  test("caches synthesized preview MP3s on disk across calls", async () => {
+    const cacheDir = join(tempDir(), "previews");
+    const { fetch, requests } = recordingFetch(() => audioResponse([10, 20, 30]));
+
+    const first = await synthesizeBreezebluePreview(CLIENT, {
+      cacheDir,
+      voiceId: "voice-1",
+      text: "Hello preview.",
+      fetch,
+    });
+    expect(first).toEqual({
+      audioDataUrl: `data:audio/mpeg;base64,${Buffer.from([10, 20, 30]).toString("base64")}`,
+      cached: false,
+    });
+    expect(requests).toHaveLength(1);
+    expect(requests[0]?.url).toBe(
+      "https://api.breeze.blue/v1/text-to-speech/voice-1?output_format=mp3",
+    );
+
+    const second = await synthesizeBreezebluePreview(CLIENT, {
+      cacheDir,
+      voiceId: "voice-1",
+      text: "Hello preview.",
+      fetch,
+    });
+    expect(second).toEqual({
+      audioDataUrl: first.audioDataUrl,
+      cached: true,
+    });
+    expect(requests).toHaveLength(1);
+    expect(readdirSync(cacheDir)).toHaveLength(1);
+  });
+
+  test("rejects empty voiceId or text before calling fetch", async () => {
+    const cacheDir = tempDir();
+    const { fetch, requests } = recordingFetch(() => audioResponse([1]));
+    await expect(
+      synthesizeBreezebluePreview(CLIENT, { cacheDir, voiceId: "  ", text: "Hi", fetch }),
+    ).rejects.toThrow(/voiceId is required/);
+    await expect(
+      synthesizeBreezebluePreview(CLIENT, { cacheDir, voiceId: "v1", text: "  ", fetch }),
+    ).rejects.toThrow(/preview text is required/);
+    expect(requests).toHaveLength(0);
   });
 });
 

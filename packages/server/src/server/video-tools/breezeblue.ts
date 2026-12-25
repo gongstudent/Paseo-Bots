@@ -2,7 +2,8 @@
  * Breezeblue Developer API v1 client for the video tools: model and voice listing, and speech
  * synthesis that is safe for narration longer than the API's single-request text limit.
  */
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, extname, join, resolve } from "node:path";
 import { execCommand } from "../../utils/spawn.js";
 import type { BreezeblueConfig } from "../persisted-config.js";
@@ -56,7 +57,23 @@ export interface BreezeblueVoice {
   age?: string;
   tone?: string;
   accent?: string;
+  previewUrl?: string;
   [key: string]: unknown;
+}
+
+export interface BreezebluePreviewRequest {
+  cacheDir: string;
+  voiceId: string;
+  text: string;
+  modelId?: string;
+  languageCode?: string;
+  signal?: AbortSignal;
+  fetch?: typeof fetch;
+}
+
+export interface BreezebluePreviewResult {
+  audioDataUrl: string;
+  cached: boolean;
 }
 
 export interface BreezeblueVoiceList {
@@ -242,6 +259,13 @@ export async function listBreezeblueVoices(
         ...optional("age", readString(entry, "age")),
         ...optional("tone", readString(entry, "tone")),
         ...optional("accent", readString(entry, "accent")),
+        ...optional(
+          "previewUrl",
+          readString(entry, "preview_url") ??
+            readString(entry, "previewUrl") ??
+            readString(entry, "sample_url") ??
+            readString(entry, "sampleUrl"),
+        ),
       },
     ];
   });
@@ -350,6 +374,73 @@ async function describeHttpFailure(response: Response, path: string): Promise<Br
 
 // ---------------------------------------------------------------------------------------------
 // Synthesis
+
+/**
+ * Generates or returns a cached short MP3 preview for a single voice so browsing the voice
+ * gallery never bills Breezeblue twice for the same sample.
+ */
+export async function synthesizeBreezebluePreview(
+  client: BreezeblueClient,
+  request: BreezebluePreviewRequest,
+): Promise<BreezebluePreviewResult> {
+  const voiceId = request.voiceId.trim();
+  const text = request.text.trim();
+  if (!voiceId) {
+    throw new BreezeblueError("voiceId is required");
+  }
+  if (!text) {
+    throw new BreezeblueError("preview text is required");
+  }
+  const cacheKey = createHash("sha256")
+    .update(
+      JSON.stringify([
+        normalizeBaseUrl(client.baseUrl),
+        voiceId,
+        request.modelId ?? "",
+        request.languageCode ?? "",
+        text,
+      ]),
+    )
+    .digest("hex");
+  const cachePath = join(request.cacheDir, `${cacheKey}.mp3`);
+  try {
+    const existing = await readFile(cachePath);
+    if (existing.byteLength > 0) {
+      return {
+        audioDataUrl: `data:audio/mpeg;base64,${existing.toString("base64")}`,
+        cached: true,
+      };
+    }
+  } catch {
+    // Cache miss; synthesize below.
+  }
+
+  const body: Record<string, unknown> = { text };
+  if (request.modelId) body.model_id = request.modelId;
+  if (request.languageCode) body.language_code = request.languageCode;
+  const response = await sendRequest(
+    client,
+    request.fetch ?? globalThis.fetch,
+    `/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3`,
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+      ...(request.signal ? { signal: request.signal } : {}),
+    },
+  );
+  const audio = Buffer.from(await response.arrayBuffer());
+  if (audio.byteLength === 0) {
+    throw new BreezeblueError("Breezeblue returned empty preview audio");
+  }
+  await mkdir(request.cacheDir, { recursive: true });
+  const tempPath = `${cachePath}.${process.pid}.${Date.now()}.tmp`;
+  await writeFile(tempPath, audio);
+  await rename(tempPath, cachePath);
+  return {
+    audioDataUrl: `data:audio/mpeg;base64,${audio.toString("base64")}`,
+    cached: false,
+  };
+}
 
 /**
  * Synthesizes speech into `outPath`. Text over the chunk limit is split at sentence boundaries,

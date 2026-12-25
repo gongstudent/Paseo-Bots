@@ -6,6 +6,7 @@ import { BotHandoffModal } from "@/agent-profiles/settings/bot-handoff-modal";
 import { BotImportModal } from "@/agent-profiles/settings/bot-import-modal";
 import { BotMemoryModal } from "@/agent-profiles/settings/bot-memory-modal";
 import { BotTriggersModal } from "@/agent-profiles/settings/bot-triggers-modal";
+import { BreezeblueVoiceGalleryModal } from "@/components/breezeblue-voice-gallery-modal";
 import { SidebarDeleteConfirmModal } from "./sidebar-delete-confirm-modal";
 import { useSessionStore } from "@/stores/session-store";
 import { buildSchedulesRoute } from "@/utils/host-routes";
@@ -18,6 +19,74 @@ interface SidebarBotActionsInput {
   mutateProfiles: UseAgentProfilesResult["mutateProfiles"];
   profiles: AgentProfile[] | null;
   serverId: string | null;
+}
+
+function SidebarBotActionModal({
+  botAction,
+  bots,
+  handoffSourceBotId,
+  onClose,
+  onDeleted,
+  onSchedule,
+  serverId,
+}: {
+  botAction: BotSidebarAction | null;
+  bots: readonly AgentProfile[];
+  handoffSourceBotId: unknown;
+  onClose: () => void;
+  onDeleted: () => void;
+  onSchedule: (bot: AgentProfile) => void;
+  serverId: string | null;
+}) {
+  if (!botAction) return null;
+  switch (botAction.type) {
+    case "memory":
+      return (
+        <BotMemoryModal
+          serverId={serverId ?? ""}
+          visible
+          botId={botAction.bot.id}
+          botName={botAction.bot.name}
+          projectId={botAction.projectId}
+          projectName={botAction.projectName}
+          onClose={onClose}
+        />
+      );
+    case "triggers":
+      return (
+        <BotTriggersModal
+          serverId={serverId ?? ""}
+          visible
+          bot={botAction.bot}
+          onClose={onClose}
+          onSchedule={onSchedule}
+        />
+      );
+    case "voices":
+      return <BreezeblueVoiceGalleryModal serverId={serverId ?? ""} visible onClose={onClose} />;
+    case "handoff":
+      return (
+        <BotHandoffModal
+          serverId={botAction.source.serverId || serverId || ""}
+          visible
+          sourceAgentId={botAction.source.agentId}
+          sourceWorkspaceId={botAction.source.workspaceId}
+          sourceBotId={typeof handoffSourceBotId === "string" ? handoffSourceBotId : undefined}
+          bots={bots}
+          onClose={onClose}
+        />
+      );
+    case "delete-agent":
+    case "delete-project":
+      return (
+        <SidebarDeleteConfirmModal
+          target={botAction}
+          fallbackServerId={serverId}
+          onClose={onClose}
+          onDeleted={onDeleted}
+        />
+      );
+  }
 }
 
 export function useSidebarBotActions(input: SidebarBotActionsInput) {
@@ -49,59 +118,30 @@ export function useSidebarBotActions(input: SidebarBotActionsInput) {
     },
     [closeBotAction, closeSidebar, serverId],
   );
+  const existingBots = input.profiles ?? EMPTY_BOTS;
 
   const modals = (
     <>
       <BotImportModal
         visible={importOpen}
-        existingBots={input.profiles ?? EMPTY_BOTS}
+        existingBots={existingBots}
         onClose={closeImport}
         onImport={importBot}
       />
-      {botAction?.type === "memory" ? (
-        <BotMemoryModal
-          serverId={input.serverId ?? ""}
-          visible
-          botId={botAction.bot.id}
-          botName={botAction.bot.name}
-          projectId={botAction.projectId}
-          projectName={botAction.projectName}
-          onClose={closeBotAction}
-        />
-      ) : null}
-      {botAction?.type === "triggers" ? (
-        <BotTriggersModal
-          serverId={input.serverId ?? ""}
-          visible
-          bot={botAction.bot}
-          onClose={closeBotAction}
-          onSchedule={scheduleBot}
-        />
-      ) : null}
-      {handoffSource ? (
-        <BotHandoffModal
-          serverId={handoffSource.serverId || input.serverId || ""}
-          visible
-          sourceAgentId={handoffSource.agentId}
-          sourceWorkspaceId={handoffSource.workspaceId}
-          sourceBotId={typeof handoffSourceBotId === "string" ? handoffSourceBotId : undefined}
-          bots={input.profiles ?? EMPTY_BOTS}
-          onClose={closeBotAction}
-        />
-      ) : null}
-      {botAction?.type === "delete-agent" || botAction?.type === "delete-project" ? (
-        <SidebarDeleteConfirmModal
-          target={botAction}
-          fallbackServerId={input.serverId}
-          onClose={closeBotAction}
-          onDeleted={closeSidebar}
-        />
-      ) : null}
+      <SidebarBotActionModal
+        botAction={botAction}
+        bots={existingBots}
+        handoffSourceBotId={handoffSourceBotId}
+        onClose={closeBotAction}
+        onDeleted={closeSidebar}
+        onSchedule={scheduleBot}
+        serverId={serverId}
+      />
     </>
   );
 
   return {
-    existingBots: input.profiles ?? EMPTY_BOTS,
+    existingBots,
     modals,
     onBotAction: setBotAction,
     openImport,

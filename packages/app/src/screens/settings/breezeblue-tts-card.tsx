@@ -5,6 +5,7 @@ import type { MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { SettingsCard, SettingsInput, SettingsRow } from "@/components/settings";
+import { BreezeblueVoiceGalleryModal } from "@/components/breezeblue-voice-gallery-modal";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
@@ -44,6 +45,9 @@ export function BreezeblueTtsCard({ serverId }: { serverId: string }) {
     ],
   );
   const [draft, setDraft] = useState<BreezeblueDraft>(saved);
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const openGallery = useCallback(() => setGalleryOpen(true), []);
+  const closeGallery = useCallback(() => setGalleryOpen(false), []);
 
   useEffect(() => {
     setDraft(saved);
@@ -184,6 +188,14 @@ export function BreezeblueTtsCard({ serverId }: { serverId: string }) {
           </Text>
         ) : null}
         <Button
+          variant="secondary"
+          onPress={openGallery}
+          disabled={mutation.isPending}
+          testID="breezeblue-tts-browse-voices"
+        >
+          {t("settings.host.tools.breezeblueTts.gallery.openButton")}
+        </Button>
+        <Button
           variant="default"
           onPress={handleSave}
           disabled={!isDirty || mutation.isPending}
@@ -192,6 +204,12 @@ export function BreezeblueTtsCard({ serverId }: { serverId: string }) {
           {saveLabel}
         </Button>
       </View>
+      <BreezeblueVoiceGalleryModal
+        serverId={serverId}
+        visible={galleryOpen}
+        onClose={closeGallery}
+        onSelectedDefault={setDefaultVoiceId}
+      />
     </SettingsCard>
   );
 }

@@ -3621,6 +3621,41 @@ export const fr: TranslationResources = {
           save: "Enregistrer",
           saving: "Enregistrement...",
           saveFailed: "Impossible d'enregistrer les réglages Breezeblue.",
+          gallery: {
+            title: "Galerie de voix",
+            subtitle:
+              "Écoutez les voix Breezeblue et choisissez la voix par défaut pour vos vidéos.",
+            openButton: "Parcourir et écouter les voix",
+            searchPlaceholder: "Rechercher par nom, ID, langue, ton ou accent...",
+            samplePlaceholder: "Optionnel : texte d'aperçu personnalisé...",
+            defaultSampleText:
+              "Bonjour, voici un aperçu rapide de cette voix pour votre prochaine vidéo.",
+            refresh: "Actualiser",
+            loading: "Chargement des voix...",
+            loadFailed: "Impossible de charger les voix Breezeblue.",
+            empty: "Aucune voix ne correspond à vos filtres.",
+            missingApiKey:
+              "Ajoutez une clé API Breezeblue dans Paramètres → Outils → Breezeblue TTS pour parcourir et écouter les voix.",
+            preview: "Écouter",
+            stop: "Arrêter",
+            previewFailed: "Impossible de lire l'aperçu vocal.",
+            playbackUnsupported:
+              "La lecture d'aperçu audio est disponible uniquement sur le web et le bureau.",
+            copyId: "Copier",
+            copied: "ID de la voix copié dans le presse-papiers.",
+            copyFailed: "Impossible de copier l'ID de la voix.",
+            setDefault: "Définir par défaut",
+            currentDefault: "Par défaut",
+            defaultBadge: "Par défaut",
+            defaultSaved: "Voix par défaut définie sur {{voice}}.",
+            filters: {
+              all: "Toutes",
+              zh: "Chinois",
+              en: "Anglais",
+              default: "Prédéfinies",
+              personal: "Personnelles",
+            },
+          },
         },
       },
       orchestration: {
