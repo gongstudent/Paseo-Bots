@@ -40,6 +40,16 @@ export function formatBotLaunchPrompt(input: {
   return [lines.join("\n"), draft].filter(Boolean).join("\n\n");
 }
 
+export function shouldShowBotLaunchBar(input: {
+  profile: AgentProfile | null | undefined;
+  hasSentMessage: boolean;
+}): boolean {
+  if (!input.profile || input.hasSentMessage) return false;
+  return (
+    (input.profile.launchFields?.length ?? 0) > 0 || (input.profile.quickPrompts?.length ?? 0) > 0
+  );
+}
+
 export function botLaunchConfiguration(profile: AgentProfile | null | undefined): {
   fields: readonly BotLaunchField[];
   quickPrompts: NonNullable<AgentProfile["quickPrompts"]>;

@@ -6,6 +6,7 @@ import {
   initialBotLaunchValues,
   missingRequiredLaunchFields,
   openBotLaunchInputModel,
+  shouldShowBotLaunchBar,
 } from "./bot-launch-inputs";
 
 const FIELDS: BotLaunchField[] = [
@@ -42,6 +43,19 @@ describe("Bot launch inputs", () => {
 
   it("treats a missing Bot as having no launch configuration", () => {
     expect(botLaunchConfiguration(null)).toEqual({ fields: [], quickPrompts: [] });
+  });
+
+  it("hides the launch bar once a conversation has already sent a message", () => {
+    const profile = { id: "bot-1", name: "One", provider: "claude", launchFields: FIELDS };
+    expect(shouldShowBotLaunchBar({ profile, hasSentMessage: false })).toBe(true);
+    expect(shouldShowBotLaunchBar({ profile, hasSentMessage: true })).toBe(false);
+    expect(shouldShowBotLaunchBar({ profile: null, hasSentMessage: false })).toBe(false);
+    expect(
+      shouldShowBotLaunchBar({
+        profile: { id: "bot-2", name: "Two", provider: "claude" },
+        hasSentMessage: false,
+      }),
+    ).toBe(false);
   });
 
   it("keeps values in an external model and resets them only for a new Bot", () => {

@@ -220,6 +220,7 @@ import {
 } from "@/attachments/workspace-file-drag";
 import { useAgentProfiles } from "@/agent-profiles";
 import { BotLaunchBar, useBotLaunchSubmission } from "./bot-launch-bar";
+import { shouldShowBotLaunchBar } from "./bot-launch-inputs";
 
 const composerImageAttachmentPersister: Pick<
   AttachmentPersister,
@@ -1269,7 +1270,26 @@ function ComposerContentImpl({
   const selectedBot = supportsBotEnhancements
     ? (agentProfiles?.find((profile) => profile.id === selectedBotId) ?? null)
     : null;
-  const botLaunch = useBotLaunchSubmission(selectedBot);
+  const [submittedLaunchKey, setSubmittedLaunchKey] = useState<string | null>(null);
+  const currentLaunchKey = `${serverId}:${agentId}`;
+  const hasServerSentMessage = useSessionStore((state) => {
+    const session = state.sessions[serverId];
+    const agent = session?.agents.get(agentId);
+    const details = session?.agentDetails.get(agentId);
+    return (
+      agent?.lastUserMessageAt != null ||
+      details?.lastUserMessageAt != null ||
+      (agent != null && agent.turn.phase !== "idle") ||
+      agent?.lastUsage != null ||
+      details?.lastUsage != null
+    );
+  });
+  const showBotLaunchBar = shouldShowBotLaunchBar({
+    profile: selectedBot,
+    hasSentMessage: hasServerSentMessage || submittedLaunchKey === currentLaunchKey,
+  });
+  const launchBot = showBotLaunchBar ? selectedBot : null;
+  const botLaunch = useBotLaunchSubmission(launchBot);
   const supportsProviderSwitching = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.providerSwitching === true,
   );
@@ -1331,7 +1351,12 @@ function ComposerContentImpl({
   const isDesktopWebBreakpoint = resolveIsDesktopWebBreakpoint(isCompactFormFactor);
   const { finePointer: hasFinePointer } = usePointerCapabilities();
   const isDesktopLayout = resolveIsDesktopWebBreakpoint(isCompactLayout);
-  const messagePlaceholder = resolveMessagePlaceholder(inputMode, isDesktopLayout, t, placeholder);
+  const messagePlaceholder = resolveMessagePlaceholder(
+    inputMode,
+    isDesktopLayout,
+    t,
+    placeholder ?? selectedBot?.placeholder,
+  );
   const setUserInput = onChangeText;
   const workspaceAttachments = useWorkspaceAttachmentsForScopes(attachmentScopeKeys);
   const {
@@ -1853,12 +1878,18 @@ function ComposerContentImpl({
             beginSubmit(queuedAttachments);
           }
           await enqueueMessage(queuedText, queuedAttachments);
+          if (showBotLaunchBar) {
+            setSubmittedLaunchKey(currentLaunchKey);
+          }
         },
         submitMessage: async ({ message: submitText, attachments: submitAttachments }) => {
           if (submitBehavior !== "preserve-and-lock") {
             beginSubmit(submitAttachments);
           }
           await submitMessage(submitText, submitAttachments);
+          if (showBotLaunchBar) {
+            setSubmittedLaunchKey(currentLaunchKey);
+          }
         },
         clearDraft,
         getDraftRevision,
@@ -1884,12 +1915,14 @@ function ComposerContentImpl({
       botLaunch,
       clearDraft,
       completeSubmit,
+      currentLaunchKey,
       enqueueMessage,
       getDraftRevision,
       hasExternalContent,
       isAgentRunning,
       supportsQueue,
       setSelectedAttachments,
+      showBotLaunchBar,
       replaceUserInput,
       stagedSwitch,
       submitBehavior,
@@ -2702,9 +2735,9 @@ function ComposerContentImpl({
             ) : null}
             {isFullscreen ? null : stagedSwitchBannerNode}
             {!isFullscreen && sendErrorNode}
-            {!isFullscreen ? (
+            {!isFullscreen && showBotLaunchBar ? (
               <BotLaunchBar
-                profile={selectedBot}
+                profile={launchBot}
                 launch={botLaunch}
                 disabled={isComposerLocked}
                 onQuickPrompt={replaceUserInput}
