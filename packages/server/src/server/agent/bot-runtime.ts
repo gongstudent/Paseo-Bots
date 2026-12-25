@@ -351,6 +351,7 @@ function coordinatorDelegationPrompt(input: DelegationGuidanceInput): string | n
     "Direct vs delegate:",
     "- Do yourself: quick lookups, single-file tight edits, and clarifications. Keep workspace search and reading in your own lightweight read-only subagent if your harness offers one.",
     "- Delegate via create_agent, send_agent_prompt, and subscribe_agent: heavy, parallel, multi-module, cross-provider, or context-polluting work.",
+    "- When multiple providers are available, route heavy coding/tests/refactors to codex and deep writing/review/reasoning to claude rather than piling heavy execution onto the coordinator.",
     "",
     "Self-contained worker specs:",
     "- Launch independent workers in parallel, up to about 4 at once.",

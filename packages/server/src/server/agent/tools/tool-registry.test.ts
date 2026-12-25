@@ -492,6 +492,12 @@ describe("Bot management tools", () => {
       model: "gpt-5.4",
       toolGroups: ["orchestration"],
       skillInstructions: "## Role\nReview diffs.",
+      defaultPanel: "diff" as const,
+      projectMemoryEnabled: true,
+      localSkillPaths: ["/skills/security"],
+      mcpServers: ["github"],
+      launchFields: [{ id: "scope", label: "Scope", type: "text" as const }],
+      quickPrompts: [{ id: "audit", label: "Audit diff", prompt: "Audit the current diff." }],
       placeholder: "Paste a diff to review...",
       notes: "Use for security review.",
     };

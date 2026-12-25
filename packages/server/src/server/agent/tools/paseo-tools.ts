@@ -28,6 +28,9 @@ import type { AgentManager, ManagedAgent } from "../agent-manager.js";
 import {
   AgentActiveTurnBehaviorSchema,
   AgentProfileSchema,
+  BotDefaultPanelSchema,
+  BotLaunchFieldSchema,
+  BotQuickPromptSchema,
   BUILTIN_BOT_BUILDER_ID,
   BUNDLED_STUDIO_SKILLS,
   BUILTIN_TOOL_GROUPS,
@@ -4196,6 +4199,29 @@ function createToolCatalog(
       .string()
       .optional()
       .describe("Structured, self-contained SOP markdown for the Bot."),
+    localSkillPaths: z
+      .array(z.string())
+      .optional()
+      .describe("Explicit local skill directories mounted for this Bot."),
+    mcpServers: z
+      .array(z.string())
+      .optional()
+      .describe("Optional MCP server allowlist for this Bot."),
+    defaultPanel: BotDefaultPanelSchema.optional().describe(
+      "Companion panel opened by default for sessions of this Bot.",
+    ),
+    launchFields: z
+      .array(BotLaunchFieldSchema)
+      .optional()
+      .describe("Structured launch form fields for new sessions of this Bot."),
+    quickPrompts: z
+      .array(BotQuickPromptSchema)
+      .optional()
+      .describe("One-click starter prompts shown for this Bot."),
+    projectMemoryEnabled: z
+      .boolean()
+      .optional()
+      .describe("Enable cross-session project memory for this Bot."),
     placeholder: z.string().optional().describe("One-sentence composer hint for this Bot."),
     notes: z.string().optional().describe("One sentence on when to use this Bot."),
   };
@@ -4239,21 +4265,23 @@ function createToolCatalog(
   }
 
   function toSavedBot(input: BotCreateInput): AgentProfile {
-    const skillInstructions = input.skillInstructions?.trim();
-    const notes = input.notes?.trim();
-    const placeholder = input.placeholder?.trim();
+    const {
+      skillInstructions: rawInstructions,
+      notes: rawNotes,
+      placeholder: rawPlaceholder,
+      skills,
+      ...rest
+    } = botFieldPatch(input);
+    const skillInstructions =
+      typeof rawInstructions === "string" ? rawInstructions.trim() : undefined;
+    const notes = typeof rawNotes === "string" ? rawNotes.trim() : undefined;
+    const placeholder = typeof rawPlaceholder === "string" ? rawPlaceholder.trim() : undefined;
     return {
+      ...rest,
       id: input.id,
       name: input.name,
       provider: input.provider,
-      ...(input.icon ? { icon: input.icon } : {}),
-      ...(input.color ? { color: input.color } : {}),
-      ...(input.model ? { model: input.model } : {}),
-      ...(input.modeId ? { modeId: input.modeId } : {}),
-      ...(input.thinkingOptionId ? { thinkingOptionId: input.thinkingOptionId } : {}),
-      ...(input.systemPrompt ? { systemPrompt: input.systemPrompt } : {}),
-      ...(input.toolGroups ? { toolGroups: input.toolGroups } : {}),
-      skills: input.skills ?? [],
+      skills: skills ?? [],
       ...(skillInstructions ? { skillInstructions } : {}),
       ...(placeholder ? { placeholder } : {}),
       ...(notes ? { notes } : {}),
