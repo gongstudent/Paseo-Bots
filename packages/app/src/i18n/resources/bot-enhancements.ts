@@ -10,8 +10,6 @@ const en = {
     addSkillPath: "Add path",
     mcpServers: "Allowed MCP servers",
     mcpServersPlaceholder: "github, linear, slack",
-    workerBots: "Allowed worker Bots",
-    noWorkerBots: "No other saved Bots",
     defaultPanel: "Default companion panel",
     panelNames: {
       none: "None",
@@ -258,8 +256,6 @@ const zhCN = {
     addSkillPath: "添加路径",
     mcpServers: "允许的 MCP 服务器",
     mcpServersPlaceholder: "github, linear, slack",
-    workerBots: "允许的工作 Bot",
-    noWorkerBots: "没有其他已保存的 Bot",
     defaultPanel: "默认伴随面板",
     panelNames: {
       none: "无",

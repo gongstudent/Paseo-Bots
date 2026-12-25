@@ -15,8 +15,6 @@ export interface BotProfileFormFields {
   manualSkillPath: string;
   mcpServers: string[];
   mcpServersInput: string;
-  allowedWorkerBots: string[];
-  workerBots: AgentProfile[];
   defaultPanel: NonNullable<AgentProfile["defaultPanel"]>;
   launchFields: AgentProfileLaunchFieldDraft[];
   quickPrompts: NonNullable<AgentProfile["quickPrompts"]>;
@@ -28,17 +26,12 @@ function launchFieldDraft(field: BotLaunchField): AgentProfileLaunchFieldDraft {
   return { ...field, optionsText: (field.options ?? []).join(", ") };
 }
 
-export function initialBotProfileFields(
-  profile: AgentProfile,
-  workerBots: readonly AgentProfile[] | undefined,
-): BotProfileFormFields {
+export function initialBotProfileFields(profile: AgentProfile): BotProfileFormFields {
   return {
     localSkillPaths: [...(profile.localSkillPaths ?? [])],
     manualSkillPath: "",
     mcpServers: [...(profile.mcpServers ?? [])],
     mcpServersInput: (profile.mcpServers ?? []).join(", "),
-    allowedWorkerBots: [...(profile.allowedWorkerBots ?? [])],
-    workerBots: (workerBots ?? []).filter((bot) => bot.id !== profile.id),
     defaultPanel: profile.defaultPanel ?? "none",
     launchFields: (profile.launchFields ?? []).map(launchFieldDraft),
     quickPrompts: (profile.quickPrompts ?? []).map((prompt) => Object.assign({}, prompt)),
@@ -77,9 +70,6 @@ export function botProfileSubmitFields(
       : {}),
     ...(includeIncomplete || state.mcpServers.length > 0
       ? { mcpServers: [...state.mcpServers] }
-      : {}),
-    ...(includeIncomplete || state.allowedWorkerBots.length > 0
-      ? { allowedWorkerBots: [...state.allowedWorkerBots] }
       : {}),
     ...(includeIncomplete || state.defaultPanel !== "none"
       ? { defaultPanel: state.defaultPanel }

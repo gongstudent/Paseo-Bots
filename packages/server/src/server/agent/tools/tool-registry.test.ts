@@ -730,16 +730,6 @@ describe("Bot session tools", () => {
     expect(input.title).toBe("Review worker");
   });
 
-  test("spawn_bot_worker refuses a Bot the caller's allowlist does not name", async () => {
-    const { catalog } = botSessionCatalog({
-      profile: { ...docsBot, allowedWorkerBots: ["other-bot"] },
-    });
-    await expect(
-      catalog.executeTool("spawn_bot_worker", { botId: "review-bot", prompt: "Go" }),
-    ).rejects.toThrow(/may only delegate to/);
-    expect(createAgentCommandMock).not.toHaveBeenCalled();
-  });
-
   test("spawn_bot_worker applies launchFields defaults, forwards launchValues, and rejects missing required fields", async () => {
     const botWithFields: AgentProfile = {
       id: "topic-scout",

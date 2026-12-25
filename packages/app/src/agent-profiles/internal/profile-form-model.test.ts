@@ -100,22 +100,15 @@ describe("openAgentProfileForm", () => {
         provider: "claude",
         localSkillPaths: ["/skills/release"],
         mcpServers: ["github"],
-        allowedWorkerBots: ["bot-2"],
         defaultPanel: "diff",
         projectMemoryEnabled: false,
       },
-      workerBots: [
-        { id: "bot-1", name: "Release Bot", provider: "claude" },
-        { id: "bot-2", name: "Reviewer", provider: "codex" },
-        { id: "bot-3", name: "Docs", provider: "claude" },
-      ],
     });
 
     model.setName("");
     model.toggleLocalSkillPath("/skills/release");
     model.toggleLocalSkillPath("/skills/changelog");
     model.setMcpServers("github, linear\ngithub, ,slack");
-    model.toggleWorkerBot("bot-3");
     model.setDefaultPanel("terminal");
     model.setProjectMemoryEnabled(true);
     model.addLaunchField();
@@ -146,7 +139,6 @@ describe("openAgentProfileForm", () => {
       name: "",
       localSkillPaths: ["/skills/changelog"],
       mcpServers: ["github", "linear", "slack"],
-      allowedWorkerBots: ["bot-2", "bot-3"],
       defaultPanel: "terminal",
       launchFields: [
         {
@@ -163,7 +155,6 @@ describe("openAgentProfileForm", () => {
       ],
       projectMemoryEnabled: true,
     });
-    expect(state.workerBots.map((bot) => bot.id)).toEqual(["bot-2", "bot-3"]);
 
     model.setName("Release Bot");
     expect(model.getState().submitValue).toMatchObject({

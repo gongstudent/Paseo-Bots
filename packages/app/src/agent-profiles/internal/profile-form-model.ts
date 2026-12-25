@@ -75,8 +75,6 @@ export interface AgentProfileFormSnapshot {
   seed?: AgentProfileSeed;
   /** Optional cached host catalog so the first render is already hydrated without a layout flash. */
   entries?: readonly ProviderSnapshotEntry[];
-  /** Other saved Bots that may be selected as workers. */
-  workerBots?: readonly AgentProfile[];
 }
 
 /**
@@ -122,8 +120,6 @@ export interface AgentProfileFormState {
   manualSkillPath: string;
   mcpServers: BotProfileFormFields["mcpServers"];
   mcpServersInput: string;
-  allowedWorkerBots: BotProfileFormFields["allowedWorkerBots"];
-  workerBots: BotProfileFormFields["workerBots"];
   defaultPanel: BotProfileFormFields["defaultPanel"];
   launchFields: BotProfileFormFields["launchFields"];
   quickPrompts: BotProfileFormFields["quickPrompts"];
@@ -178,7 +174,6 @@ export interface AgentProfileFormModel {
   getState: () => AgentProfileFormState;
   subscribe: (listener: () => void) => () => void;
   close: () => void;
-  applyWorkerBots: (bots: readonly AgentProfile[]) => void;
   /** Late input: the host-scoped provider catalog. Never touches selections. */
   applyProviderCatalog: (entries: readonly ProviderSnapshotEntry[]) => void;
   /** Late input: the feature list for one request. Stale keys are ignored. */
@@ -200,7 +195,6 @@ export interface AgentProfileFormModel {
   addManualSkillPath: () => void;
   toggleLocalSkillPath: (path: string) => void;
   setMcpServers: (value: string) => void;
-  toggleWorkerBot: (botId: string) => void;
   setDefaultPanel: (value: BotProfileFormFields["defaultPanel"]) => void;
   addLaunchField: () => void;
   updateLaunchField: (id: string, patch: Partial<Omit<AgentProfileLaunchFieldDraft, "id">>) => void;
@@ -555,7 +549,6 @@ function formDraftFingerprint(state: AgentProfileFormState): string {
     state.notes.trim(),
     [...state.localSkillPaths].sort(),
     [...state.mcpServers].sort(),
-    [...state.allowedWorkerBots].sort(),
     state.defaultPanel,
     state.launchFields,
     state.quickPrompts,
@@ -658,7 +651,7 @@ function buildInitialState(snapshot: AgentProfileFormSnapshot): AgentProfileForm
     hasToolGroupRestriction: profile.toolGroups !== undefined,
     placeholder: profile.placeholder ?? "",
     notes: profile.notes ?? "",
-    ...initialBotProfileFields(profile, snapshot.workerBots),
+    ...initialBotProfileFields(profile),
     provider,
     modelId,
     modeId: profile.modeId ?? "",
@@ -943,11 +936,6 @@ export function openAgentProfileForm(snapshot: AgentProfileFormSnapshot): AgentP
       closed = true;
       listeners = new Set();
     },
-    applyWorkerBots: (bots) =>
-      publish((current) => ({
-        ...current,
-        workerBots: bots.filter((bot) => bot.id !== snapshot.profile?.id),
-      })),
     applyProviderCatalog: (nextEntries) => {
       entries = [...nextEntries];
       catalogResolution = "complete";
@@ -1063,16 +1051,6 @@ export function openAgentProfileForm(snapshot: AgentProfileFormSnapshot): AgentP
           ...current,
           mcpServersInput: value,
           mcpServers: normalizeNameList(value),
-        }),
-        { userEdit: true },
-      ),
-    toggleWorkerBot: (botId) =>
-      publish(
-        (current) => ({
-          ...current,
-          allowedWorkerBots: current.allowedWorkerBots.includes(botId)
-            ? current.allowedWorkerBots.filter((candidate) => candidate !== botId)
-            : [...current.allowedWorkerBots, botId],
         }),
         { userEdit: true },
       ),

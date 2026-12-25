@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { AgentProfile } from "@getpaseo/protocol/messages";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
-import { useAgentProfiles } from "./use-agent-profiles";
 import { toErrorMessage } from "@/utils/error-messages";
 import {
   openAgentProfileForm,
@@ -12,8 +11,6 @@ import {
   type AgentProfileValue,
 } from "./profile-form-model";
 import { useAgentProfileFormCatalog, useAgentProfileFormControls } from "./use-profile-form-inputs";
-
-const EMPTY_WORKER_BOTS: readonly AgentProfile[] = [];
 
 /**
  * One model per mount. The sheet or drawer host keys its session on mode + profile id,
@@ -55,7 +52,6 @@ export function useAgentProfileFormSession({
   seed,
   onSave,
   onSaved,
-  workerBots,
 }: {
   serverId: string;
   mode: "create" | "edit";
@@ -63,26 +59,19 @@ export function useAgentProfileFormSession({
   seed?: AgentProfileSeed;
   onSave: (value: AgentProfileValue) => Promise<void>;
   onSaved: () => void;
-  workerBots?: readonly AgentProfile[];
 }): AgentProfileFormSession {
   const { entries } = useProvidersSnapshot(serverId, { cwd: null });
-  const profilesResult = useAgentProfiles(serverId);
-  const availableWorkerBots = workerBots ?? profilesResult.profiles ?? EMPTY_WORKER_BOTS;
   const snapshot = useMemo<AgentProfileFormSnapshot>(
     () => ({
       mode,
       ...(profile ? { profile } : {}),
       ...(seed ? { seed } : {}),
       ...(entries ? { entries } : {}),
-      workerBots: availableWorkerBots,
     }),
-    [availableWorkerBots, entries, mode, profile, seed],
+    [entries, mode, profile, seed],
   );
   const model = useAgentProfileFormModel(snapshot);
   const state = useAgentProfileFormState(model);
-  useEffect(() => {
-    model.applyWorkerBots(availableWorkerBots);
-  }, [availableWorkerBots, model]);
   useAgentProfileFormCatalog({ serverId, model });
   useAgentProfileFormControls({ serverId, model, state });
   const mountedRef = useRef(true);

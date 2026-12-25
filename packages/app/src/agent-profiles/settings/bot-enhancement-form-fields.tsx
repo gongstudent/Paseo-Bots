@@ -5,7 +5,6 @@ import Plus from "lucide-react-native/icons/plus";
 import Trash2 from "lucide-react-native/icons/trash";
 import { StyleSheet } from "react-native-unistyles";
 import type {
-  AgentProfile,
   BotDefaultPanel,
   BotLaunchField,
   BotQuickPrompt,
@@ -87,29 +86,6 @@ function SkillPathRow({
       disabled={disabled}
       onToggle={toggle}
       testID={testID}
-    />
-  );
-}
-
-function WorkerBotRow({
-  bot,
-  selected,
-  disabled,
-  model,
-}: {
-  bot: AgentProfile;
-  selected: boolean;
-  disabled: boolean;
-  model: AgentProfileFormModel;
-}): ReactElement {
-  const toggle = useCallback(() => model.toggleWorkerBot(bot.id), [bot.id, model]);
-  return (
-    <ToggleRow
-      label={bot.name}
-      selected={selected}
-      disabled={disabled}
-      onToggle={toggle}
-      testID={`bot-worker-${bot.id}`}
     />
   );
 }
@@ -488,24 +464,6 @@ export function BotEnhancementFormFields({
           accessibilityLabel={t("botEnhancements.form.mcpServers")}
           testID="bot-mcp-servers"
         />
-      </Field>
-
-      <Field label={t("botEnhancements.form.workerBots")}>
-        <SettingsCard>
-          {state.workerBots.length === 0 ? (
-            <SettingsRow label={t("botEnhancements.form.noWorkerBots")} />
-          ) : (
-            state.workerBots.map((bot) => (
-              <WorkerBotRow
-                key={bot.id}
-                bot={bot}
-                selected={state.allowedWorkerBots.includes(bot.id)}
-                disabled={disabled}
-                model={model}
-              />
-            ))
-          )}
-        </SettingsCard>
       </Field>
 
       <SelectField

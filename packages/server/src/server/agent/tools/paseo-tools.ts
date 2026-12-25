@@ -4694,17 +4694,10 @@ function createToolCatalog(
       if (!callerAgentId) {
         throw new PaseoToolInputError("spawn_bot_worker is only available to agent sessions");
       }
-      const callerBot = options.resolveCallerBotProfile?.(callerAgentId) ?? null;
       requireConfigStore();
       const targetBot = readBots().find((bot) => bot.id === input.botId);
       if (!targetBot) {
         throw new PaseoToolInputError("No Bot has that id. Call list_bots to see saved Bots.");
-      }
-      const allowedWorkers = callerBot?.allowedWorkerBots;
-      if (allowedWorkers && allowedWorkers.length > 0 && !allowedWorkers.includes(targetBot.id)) {
-        throw new PaseoToolInputError(
-          `Your Bot may only delegate to: ${allowedWorkers.join(", ")}.`,
-        );
       }
       const initialPrompt = applyBotLaunchFields(targetBot, input.prompt, input.launchValues);
       // The child carries the target Bot's identity in metadata, so the launch applies the Bot's
