@@ -2176,7 +2176,7 @@ function createToolCatalog(
           config: createConfig,
           cwd: resolvedArgs.cwd,
           workspaceId: resolvedArgs.workspaceId,
-          thinking: settings.thinkingOptionId,
+          thinking: settings.thinkingOptionId ?? (callerAgentId && !detached ? "high" : undefined),
           providerOptions: settings.features,
           labels: {
             ...parsedArgs.labels,
@@ -4740,7 +4740,7 @@ function createToolCatalog(
           },
           cwd: input.cwd ? resolveScopedCwd(input.cwd) : undefined,
           workspaceId: input.workspaceId,
-          thinking: targetBot.thinkingOptionId,
+          thinking: targetBot.thinkingOptionId ?? "high",
           mode: targetBot.modeId,
           labels: options.serverId ? { "paseo.parent-server-id": options.serverId } : {},
           metadata: { [AGENT_PROFILE_ID_METADATA_KEY]: targetBot.id },

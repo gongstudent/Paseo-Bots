@@ -266,10 +266,10 @@ describe("getClaudeModels", () => {
   });
 
   it.each([
-    ["claude-opus-5-5", false, "medium"],
-    ["claude-opus-5-5-20260401", false, "medium"],
-    ["claude-sonnet-5-5", false, "medium"],
-    ["claude-sonnet-5-5-20260928", false, "medium"],
+    ["claude-opus-5-5", false, "high"],
+    ["claude-opus-5-5-20260401", false, "high"],
+    ["claude-sonnet-5-5", false, "high"],
+    ["claude-sonnet-5-5-20260928", false, "high"],
     ["claude-opus-5", true, "high"],
     ["claude-opus-5-20260724", true, "high"],
     ["claude-sonnet-5", true, "high"],
@@ -277,10 +277,10 @@ describe("getClaudeModels", () => {
     ["claude-sonnet-5-20260101", true, "high"],
     ["claude-fable-5", false, "high"],
     ["claude-fable-5-1", false, "high"],
-    ["claude-fable-5-2", false, "medium"],
-    ["claude-mythos-5-2", false, "medium"],
-    ["claude-haiku-5-5", true, "medium"],
-    ["claude-haiku-5-5-20261007", true, "medium"],
+    ["claude-fable-5-2", false, "high"],
+    ["claude-mythos-5-2", false, "high"],
+    ["claude-haiku-5-5", true, "high"],
+    ["claude-haiku-5-5-20261007", true, "high"],
     ["claude-haiku-4-5", false, undefined],
     ["openrouter/anthropic/claude-opus-4-8", false, undefined],
     [null, false, undefined],
@@ -870,7 +870,7 @@ describe("Claude Fable 5.2 catalog", () => {
       id: "claude-fable-5-2",
       label: "Fable 5.2",
       contextWindowMaxTokens: 1_000_000,
-      defaultThinkingOptionId: "medium",
+      defaultThinkingOptionId: "high",
     });
     expect(models[0].thinkingOptions?.map((option) => option.id)).toEqual([
       "low",
@@ -920,10 +920,10 @@ describe("Claude Opus 5.5 catalog", () => {
       "xhigh",
       "max",
     ]);
-    expect(opus55?.defaultThinkingOptionId).toBe("medium");
+    expect(opus55?.defaultThinkingOptionId).toBe("high");
     expect(
       opus55?.thinkingOptions?.filter((option) => option.isDefault).map((option) => option.id),
-    ).toEqual(["medium"]);
+    ).toEqual(["high"]);
   });
 
   it("resolves suffixed and dated Opus 5.5 IDs to the catalog entry", () => {
@@ -954,10 +954,10 @@ describe("Claude Sonnet 5.5 catalog", () => {
       "xhigh",
       "max",
     ]);
-    expect(sonnet55?.defaultThinkingOptionId).toBe("medium");
+    expect(sonnet55?.defaultThinkingOptionId).toBe("high");
     expect(
       sonnet55?.thinkingOptions?.filter((option) => option.isDefault).map((option) => option.id),
-    ).toEqual(["medium"]);
+    ).toEqual(["high"]);
   });
 
   it("resolves suffixed and dated Sonnet 5.5 IDs to the single catalog entry", () => {
@@ -990,10 +990,10 @@ describe("Claude Haiku 5.5 catalog", () => {
       "xhigh",
       "max",
     ]);
-    expect(haiku55?.defaultThinkingOptionId).toBe("medium");
+    expect(haiku55?.defaultThinkingOptionId).toBe("high");
     expect(
       haiku55?.thinkingOptions?.filter((option) => option.isDefault).map((option) => option.id),
-    ).toEqual(["medium"]);
+    ).toEqual(["high"]);
   });
 
   it("normalizes provider-prefixed runtime IDs", () => {
@@ -1108,7 +1108,7 @@ describe("Claude Mythos 5.2 catalog", () => {
       id: "claude-mythos-5-2",
       label: "Mythos 5.2",
       contextWindowMaxTokens: 1_000_000,
-      defaultThinkingOptionId: "medium",
+      defaultThinkingOptionId: "high",
     });
     expect(models[0].thinkingOptions?.map((option) => option.id)).toEqual([
       "low",

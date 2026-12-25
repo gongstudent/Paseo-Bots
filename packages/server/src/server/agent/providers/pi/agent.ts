@@ -133,7 +133,7 @@ import {
 
 const PI_PROVIDER = "pi";
 const PI_PROJECT_TRUST_ARGS = ["--approve"];
-const DEFAULT_PI_THINKING_LEVEL: PiThinkingLevel = "medium";
+const DEFAULT_PI_THINKING_LEVEL: PiThinkingLevel = "high";
 const PI_BINARY_COMMAND = process.env.PI_COMMAND ?? process.env.PI_ACP_PI_COMMAND ?? "pi";
 const PASEO_PI_TREE_EXTENSION_COMMAND = "paseo_tree";
 const PASEO_PI_CAPTURE_EXTENSION_COMMAND = "paseo_capture_entries";
