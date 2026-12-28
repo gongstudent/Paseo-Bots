@@ -176,6 +176,36 @@ export class BotTriggerService {
     return deleted;
   }
 
+  /** Fires a saved trigger once on demand so users can verify path and prompt without waiting for a file change. */
+  async runNow(triggerId: string): Promise<BotTrigger> {
+    const trigger = this.triggers.find((candidate) => candidate.id === triggerId);
+    if (!trigger) {
+      throw new Error(`No trigger has id '${triggerId}'`);
+    }
+    const sampleFile = trigger.glob?.trim() ? trigger.glob.trim() : "manual-test";
+    const prompt = renderTriggerPrompt(trigger.promptTemplate, sampleFile);
+    try {
+      await this.fire(
+        {
+          botId: trigger.botId,
+          prompt,
+          cwd: trigger.watchPath,
+          ...(trigger.projectId ? { projectId: trigger.projectId } : {}),
+        },
+        trigger,
+      );
+      await this.updateTrigger(trigger.id, {
+        lastTriggeredAt: this.now().toISOString(),
+        lastError: null,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      await this.updateTrigger(trigger.id, { lastError: message });
+      throw error;
+    }
+    return this.triggers.find((candidate) => candidate.id === triggerId) ?? trigger;
+  }
+
   private async persist(change: (current: BotTrigger[]) => BotTrigger[]): Promise<void> {
     const operation = async () => {
       this.triggers = change(this.triggers);

@@ -724,6 +724,7 @@ export interface PaseoBotActions {
     list: DaemonClient["listBotTriggers"];
     upsert: DaemonClient["upsertBotTrigger"];
     delete: DaemonClient["deleteBotTrigger"];
+    run: DaemonClient["runBotTrigger"];
   };
 }
 
@@ -992,6 +993,7 @@ export function createPaseoApi(
         list: (options) => daemonClient.listBotTriggers(options),
         upsert: (trigger, options) => daemonClient.upsertBotTrigger(trigger, options),
         delete: (triggerId, options) => daemonClient.deleteBotTrigger(triggerId, options),
+        run: (triggerId, options) => daemonClient.runBotTrigger(triggerId, options),
       },
     },
     projects: {

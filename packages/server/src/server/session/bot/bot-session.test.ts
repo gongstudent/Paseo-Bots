@@ -419,6 +419,15 @@ describe("BotSession triggers", () => {
     expect((upserted.trigger as { id: string }).id).toBe(persisted[0]?.id);
 
     await dispatch({
+      type: "bot.triggers.run.request",
+      triggerId: persisted[0]?.id ?? "",
+      requestId: "r18b",
+    } as never);
+    const ran = lastResponse("bot.triggers.run.response");
+    expect(ran.error).toBeNull();
+    expect((ran.trigger as { lastTriggeredAt?: string } | null)?.lastTriggeredAt).toBeTruthy();
+
+    await dispatch({
       type: "bot.triggers.delete.request",
       triggerId: persisted[0]?.id ?? "",
       requestId: "r19",

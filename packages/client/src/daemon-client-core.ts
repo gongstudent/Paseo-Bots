@@ -1402,6 +1402,7 @@ export type BotHandoffPayload = CorrelatedResponsePayload<"bot.handoff.response"
 export type BotTriggersListPayload = CorrelatedResponsePayload<"bot.triggers.list.response">;
 export type BotTriggersUpsertPayload = CorrelatedResponsePayload<"bot.triggers.upsert.response">;
 export type BotTriggersDeletePayload = CorrelatedResponsePayload<"bot.triggers.delete.response">;
+export type BotTriggersRunPayload = CorrelatedResponsePayload<"bot.triggers.run.response">;
 export interface BotRequestOptions {
   requestId?: string;
   signal?: AbortSignal;
@@ -5976,6 +5977,19 @@ export class DaemonClientCore {
       signal: options.signal,
       timeout: options.timeout,
       message: { type: "bot.triggers.delete.request", triggerId },
+    });
+  }
+
+  async runBotTrigger(
+    triggerId: string,
+    options: BotRequestOptions = {},
+  ): Promise<BotTriggersRunPayload> {
+    this.assertBotEnhancementsSupported();
+    return this.sendNamespacedCorrelatedSessionRequest<"bot.triggers.run.response">({
+      requestId: options.requestId,
+      signal: options.signal,
+      timeout: options.timeout,
+      message: { type: "bot.triggers.run.request", triggerId },
     });
   }
 

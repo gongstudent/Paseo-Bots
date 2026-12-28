@@ -215,6 +215,15 @@ describe("Bot operation models", () => {
             triggers.delete(triggerId);
             return { triggerId, deleted: true, error: null, requestId: "delete" };
           },
+          run: async (triggerId) => {
+            const existing = triggers.get(triggerId);
+            if (!existing) {
+              return { trigger: null, error: "Not found", requestId: "run" };
+            }
+            const fired = { ...existing, lastTriggeredAt: "2026-12-28T07:30:00.000Z" };
+            triggers.set(triggerId, fired);
+            return { trigger: fired, error: null, requestId: "run" };
+          },
         },
       } as Pick<PaseoBotActions, "triggers">,
     });
@@ -223,6 +232,10 @@ describe("Bot operation models", () => {
     model.updateEditing({ watchPath: "/project", promptTemplate: "Review changes" });
     expect(await model.save()).toBe(true);
     expect(model.getState().triggers).toHaveLength(1);
+    expect(await model.run("trigger-1")).toBe(true);
+    expect(model.getState().triggers[0]?.lastTriggeredAt).toBe("2026-12-28T07:30:00.000Z");
+    expect(await model.toggleEnabled(model.getState().triggers[0]!, false)).toBe(true);
+    expect(model.getState().triggers[0]?.enabled).toBe(false);
     expect(await model.remove("trigger-1")).toBe(true);
     expect(model.getState().triggers).toEqual([]);
   });

@@ -112,6 +112,8 @@ export class BotSession {
         return this.handleTriggersUpsert(msg);
       case "bot.triggers.delete.request":
         return this.handleTriggersDelete(msg);
+      case "bot.triggers.run.request":
+        return this.handleTriggersRun(msg);
       default:
         return undefined;
     }
@@ -493,6 +495,26 @@ export class BotSession {
       this.host.emit({
         type: "bot.triggers.delete.response",
         payload: { triggerId, deleted: false, error: describeError(error), requestId },
+      });
+    }
+  }
+
+  private async handleTriggersRun(
+    msg: Extract<SessionInboundMessage, { type: "bot.triggers.run.request" }>,
+  ): Promise<void> {
+    const { requestId, triggerId } = msg;
+    try {
+      if (!this.botTriggers) throw new Error("Bot triggers are not available on this daemon");
+      const trigger = await this.botTriggers.runNow(triggerId);
+      this.host.emit({
+        type: "bot.triggers.run.response",
+        payload: { trigger, error: null, requestId },
+      });
+    } catch (error) {
+      this.logger.error({ err: error, triggerId }, "bot.triggers.run failed");
+      this.host.emit({
+        type: "bot.triggers.run.response",
+        payload: { trigger: null, error: describeError(error), requestId },
       });
     }
   }

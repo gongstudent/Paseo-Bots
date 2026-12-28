@@ -4345,6 +4345,20 @@ export const BotTriggersDeleteResponseSchema = z.object({
   }),
 });
 
+export const BotTriggersRunRequestSchema = z.object({
+  type: z.literal("bot.triggers.run.request"),
+  triggerId: z.string(),
+  requestId: z.string(),
+});
+export const BotTriggersRunResponseSchema = z.object({
+  type: z.literal("bot.triggers.run.response"),
+  payload: z.object({
+    trigger: BotTriggerSchema.nullable(),
+    error: z.string().nullable(),
+    requestId: z.string(),
+  }),
+});
+
 export type BotRevisionsListRequest = z.infer<typeof BotRevisionsListRequestSchema>;
 export type BotRevisionsListResponse = z.infer<typeof BotRevisionsListResponseSchema>;
 export type BotRevisionsRollbackRequest = z.infer<typeof BotRevisionsRollbackRequestSchema>;
@@ -4380,6 +4394,8 @@ export type BotTriggersUpsertRequest = z.infer<typeof BotTriggersUpsertRequestSc
 export type BotTriggersUpsertResponse = z.infer<typeof BotTriggersUpsertResponseSchema>;
 export type BotTriggersDeleteRequest = z.infer<typeof BotTriggersDeleteRequestSchema>;
 export type BotTriggersDeleteResponse = z.infer<typeof BotTriggersDeleteResponseSchema>;
+export type BotTriggersRunRequest = z.infer<typeof BotTriggersRunRequestSchema>;
+export type BotTriggersRunResponse = z.infer<typeof BotTriggersRunResponseSchema>;
 
 export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   DaemonClientsListRequestSchema,
@@ -4421,6 +4437,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   BotTriggersListRequestSchema,
   BotTriggersUpsertRequestSchema,
   BotTriggersDeleteRequestSchema,
+  BotTriggersRunRequestSchema,
   HubExecutionAgentCreateRequestSchema,
   HubExecutionAgentValidateRequestSchema,
   HubExecutionControlRequestSchema,
@@ -8924,6 +8941,7 @@ export const SessionOutboundMessageSchema = z.discriminatedUnion("type", [
   BotTriggersListResponseSchema,
   BotTriggersUpsertResponseSchema,
   BotTriggersDeleteResponseSchema,
+  BotTriggersRunResponseSchema,
   HubExecutionAgentCreateResponseSchema,
   HubExecutionAgentValidateResponseSchema,
   HubExecutionControlResponseSchema,

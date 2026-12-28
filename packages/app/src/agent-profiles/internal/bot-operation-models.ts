@@ -443,7 +443,7 @@ export interface TriggerFormState {
   editing: BotTriggerInput | null;
   status: OperationStatus;
   error: string | null;
-  errorCode: "load" | "save" | "delete" | null;
+  errorCode: "load" | "save" | "delete" | "run" | null;
 }
 
 export function openBotTriggersModel(input: {
@@ -463,7 +463,7 @@ export function openBotTriggersModel(input: {
     ...(input.projectId ? { projectId: input.projectId } : {}),
     watchPath: "",
     glob: "",
-    debounceMs: 1000,
+    debounceMs: 3000,
     promptTemplate: "",
     enabled: true,
   });
@@ -588,6 +588,73 @@ export function openBotTriggersModel(input: {
           status: "error",
           error: errorMessage(error),
           errorCode: "delete",
+        }));
+        return false;
+      }
+    },
+    async toggleEnabled(trigger: BotTrigger, enabled: boolean) {
+      store.publish((current) => ({
+        ...current,
+        status: "pending",
+        error: null,
+        errorCode: null,
+      }));
+      try {
+        const result = await input.api.triggers.upsert({
+          id: trigger.id,
+          botId: trigger.botId,
+          ...(trigger.projectId ? { projectId: trigger.projectId } : {}),
+          watchPath: trigger.watchPath,
+          ...(trigger.glob ? { glob: trigger.glob } : {}),
+          ...(trigger.debounceMs !== undefined ? { debounceMs: trigger.debounceMs } : {}),
+          promptTemplate: trigger.promptTemplate,
+          enabled,
+        });
+        if (result.error || !result.trigger) throw new Error(result.error ?? "Save failed");
+        store.publish((current) => ({
+          ...current,
+          triggers: current.triggers.map((item) =>
+            item.id === result.trigger?.id ? (result.trigger as BotTrigger) : item,
+          ),
+          status: "success",
+          errorCode: null,
+        }));
+        return true;
+      } catch (error) {
+        store.publish((current) => ({
+          ...current,
+          status: "error",
+          error: errorMessage(error),
+          errorCode: "save",
+        }));
+        return false;
+      }
+    },
+    async run(triggerId: string) {
+      store.publish((current) => ({
+        ...current,
+        status: "pending",
+        error: null,
+        errorCode: null,
+      }));
+      try {
+        const result = await input.api.triggers.run(triggerId);
+        if (result.error || !result.trigger) throw new Error(result.error ?? "Run failed");
+        store.publish((current) => ({
+          ...current,
+          triggers: current.triggers.map((item) =>
+            item.id === result.trigger?.id ? (result.trigger as BotTrigger) : item,
+          ),
+          status: "success",
+          errorCode: null,
+        }));
+        return true;
+      } catch (error) {
+        store.publish((current) => ({
+          ...current,
+          status: "error",
+          error: errorMessage(error),
+          errorCode: "run",
         }));
         return false;
       }
