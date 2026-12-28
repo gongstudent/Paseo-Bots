@@ -1,6 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { router } from "expo-router";
 import {
   View,
   Pressable,
@@ -111,16 +110,11 @@ import {
   usePluginToolbarWidth,
 } from "@/composer/agent-controls/plugin-toolbar-slot";
 import {
-  useAgentProfileEditor,
-  useAgentProfilePicker,
   type AgentProfile,
-  type AgentProfileApplyTarget,
-  type AgentProfileEditorControls,
   type AgentProfilePicker,
   type AgentProfileSeed,
   type DraftAgentProfileControls,
 } from "@/agent-profiles";
-import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { resolveComposerSelections } from "@/composer/draft/agent-profile";
 
 interface AgentControlOption {
@@ -280,37 +274,6 @@ function toThinkingControlOptions(options: AgentControlOption[] | undefined): Ag
     id: option.id,
     label: formatThinkingOptionLabel(option),
   }));
-}
-
-/**
- * The picker's edit shortcut. Agent profiles are host config, so it lands on the
- * host settings section that owns the list.
- */
-function useEditAgentProfilesNavigation(
-  serverId: string | null,
-  isSupported: boolean,
-): (() => void) | undefined {
-  const handleEdit = useCallback(() => {
-    if (!serverId) return;
-    router.push(buildSettingsHostSectionRoute(serverId, "agent-profiles"));
-  }, [serverId]);
-  return serverId && isSupported ? handleEdit : undefined;
-}
-
-function resolveAgentProfileEditorActions(
-  isSupported: boolean,
-  editor: AgentProfileEditorControls,
-): {
-  create?: (seed: AgentProfileSeed) => Promise<AgentProfile | null>;
-  edit?: (profileId: string) => void;
-} {
-  if (!isSupported) {
-    return {};
-  }
-  return {
-    create: editor.quickCreateFromModel,
-    edit: editor.openEdit,
-  };
 }
 
 function buildFallbackModelSelectorProviders(
@@ -1652,9 +1615,9 @@ export function DraftAgentControls({
   thinkingOptions,
   selectedThinkingOptionId,
   onSelectThinkingOption,
-  onApplyAgentProfile,
-  onClearAgentProfile,
-  selectedAgentProfileId,
+  onApplyAgentProfile: _onApplyAgentProfile,
+  onClearAgentProfile: _onClearAgentProfile,
+  selectedAgentProfileId: _selectedAgentProfileId,
   optionControls,
   options,
   onSetOption,
@@ -1684,34 +1647,7 @@ export function DraftAgentControls({
     [models],
   );
 
-  // The draft form is the one surface that can switch provider, so every profile
-  // the host can actually run is offered here.
-  const profileProviders = useMemo(
-    () => modelSelectorProviders.map((entry) => entry.id),
-    [modelSelectorProviders],
-  );
-  const profileTarget = useMemo<AgentProfileApplyTarget>(
-    () => ({
-      kind: "draft",
-      controls: {
-        applyProfile: onApplyAgentProfile,
-        ...(onClearAgentProfile ? { clearProfile: onClearAgentProfile } : {}),
-        selectedProfileId: selectedAgentProfileId,
-      },
-    }),
-    [onApplyAgentProfile, onClearAgentProfile, selectedAgentProfileId],
-  );
-  const agentProfiles = useAgentProfilePicker({
-    serverId: modelSelectorServerId,
-    availableProviders: profileProviders,
-    target: profileTarget,
-  });
-  const handleEditAgentProfiles = useEditAgentProfilesNavigation(
-    modelSelectorServerId,
-    agentProfiles !== null,
-  );
-  const profileEditor = useAgentProfileEditor(modelSelectorServerId);
-  const profileActions = resolveAgentProfileEditorActions(agentProfiles !== null, profileEditor);
+  // Bots are launched from the left sidebar; keep the Profiles tab hidden in the model selector.
 
   // A Bot is the session's owning identity, not a preset: picking a mode, model, provider or
   // thinking option never ends it. Only choosing a Bot or General writes the draft's Bot.
@@ -1810,7 +1746,7 @@ export function DraftAgentControls({
       ownerKey: draftId,
       provider: selectedProvider,
       providerDefinitions,
-      profiles: agentProfiles,
+      profiles: null,
       models: {
         providers: modelSelectorProviders,
         selectedProvider,
@@ -1830,7 +1766,6 @@ export function DraftAgentControls({
       draftId,
       selectedProvider,
       providerDefinitions,
-      agentProfiles,
       modelSelectorProviders,
       effectiveModelId,
       selections.selectModelOrProvider,
@@ -1851,37 +1786,28 @@ export function DraftAgentControls({
           controls={commandCenterControls}
         />
         {showToolbar ? (
-          <>
-            {profileEditor.element}
-            <ControlledAgentControls
-              provider={selectedProvider ?? ""}
-              modelSelectorProviders={modelSelectorProviders}
-              modelOptions={modelOptions}
-              selectedModelId={selectedModel}
-              onSelectModel={selections.selectModel}
-              onSelectProviderAndModel={selections.selectModelOrProvider}
-              isModelLoading={isAllModelsLoading}
-              agentProfiles={agentProfiles}
-              onApplyAgentProfile={agentProfiles?.applyProfile}
-              onClearAgentProfile={agentProfiles?.clearProfile}
-              selectedAgentProfileId={selectedAgentProfileId}
-              onEditAgentProfiles={handleEditAgentProfiles}
-              onCreateAgentProfile={profileActions.create}
-              onEditAgentProfile={profileActions.edit}
-              thinkingOptions={mappedThinkingOptions.length > 0 ? mappedThinkingOptions : undefined}
-              selectedThinkingOptionId={effectiveSelectedThinkingOption}
-              onSelectThinkingOption={selections.selectThinkingOption}
-              optionControls={optionControls}
-              onDropdownClose={onDropdownClose}
-              onModelSelectorOpen={onModelSelectorOpen}
-              onRetryModelProvider={onRetryModelProvider}
-              isRetryingModelProvider={isRetryingModelProvider}
-              disabled={disabled}
-              modeControl={modeControl}
-              modelSelectorServerId={modelSelectorServerId}
-              isCompactLayout={isCompactLayout}
-            />
-          </>
+          <ControlledAgentControls
+            provider={selectedProvider ?? ""}
+            modelSelectorProviders={modelSelectorProviders}
+            modelOptions={modelOptions}
+            selectedModelId={selectedModel}
+            onSelectModel={selections.selectModel}
+            onSelectProviderAndModel={selections.selectModelOrProvider}
+            isModelLoading={isAllModelsLoading}
+            agentProfiles={null}
+            thinkingOptions={mappedThinkingOptions.length > 0 ? mappedThinkingOptions : undefined}
+            selectedThinkingOptionId={effectiveSelectedThinkingOption}
+            onSelectThinkingOption={selections.selectThinkingOption}
+            optionControls={optionControls}
+            onDropdownClose={onDropdownClose}
+            onModelSelectorOpen={onModelSelectorOpen}
+            onRetryModelProvider={onRetryModelProvider}
+            isRetryingModelProvider={isRetryingModelProvider}
+            disabled={disabled}
+            modeControl={modeControl}
+            modelSelectorServerId={modelSelectorServerId}
+            isCompactLayout={isCompactLayout}
+          />
         ) : null}
       </ComposerModelProvider>
     </ComposerAgentProvider>
