@@ -85,13 +85,14 @@ describe("matchesTriggerGlob", () => {
 });
 
 describe("renderTriggerPrompt", () => {
-  test("substitutes path, file, and name", () => {
+  test("substitutes path, file, name, and dir", () => {
     expect(renderTriggerPrompt("Check {{path}}", "reports/summary.md")).toBe(
       "Check reports/summary.md",
     );
-    expect(renderTriggerPrompt("File {{file}} and {{name}}", "reports/summary.md")).toBe(
-      "File summary.md and summary.md",
+    expect(renderTriggerPrompt("File {{file}} and {{name}} in {{dir}}", "reports/summary.md")).toBe(
+      "File summary.md and summary.md in reports",
     );
+    expect(renderTriggerPrompt("Dir={{dir}}", "summary.md")).toBe("Dir=");
   });
 });
 
@@ -133,6 +134,7 @@ describe("BotTriggerService", () => {
       botId: "docs-bot",
       prompt: "Review the change at deploy.log",
       cwd: watchDir,
+      matchedFile: "deploy.log",
     });
     const trigger = (await triggers.list())[0];
     expect(trigger?.lastTriggeredAt).toBeTruthy();
@@ -208,6 +210,83 @@ describe("BotTriggerService", () => {
       "Review the change at one.log",
       "Review the change at two.log",
     ]);
+    await triggers.dispose();
+  });
+
+  test("deduplicates identical rewrites and fires again when content changes", async () => {
+    const triggers = service();
+    await triggers.start();
+    await triggers.upsert({
+      ...triggerInput(),
+      debounceMs: 50,
+      glob: "content/**/00-topic.ready",
+    });
+
+    const { mkdir } = await import("node:fs/promises");
+    const runDir = path.join(watchDir, "content", "demo-run");
+    await mkdir(runDir, { recursive: true });
+    const readyFile = path.join(runDir, "00-topic.ready");
+
+    await writeFile(readyFile, '{"runId":"r1"}\n', "utf8");
+    await waitFor(() => fired.length === 1);
+    expect(fired[0]?.matchedFile).toBe("content/demo-run/00-topic.ready");
+
+    // Identical content rewrite should not fire a duplicate session.
+    await writeFile(readyFile, '{"runId":"r1"}\n', "utf8");
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    expect(fired).toHaveLength(1);
+
+    // Updating the ready marker payload fires a fresh run.
+    await writeFile(readyFile, '{"runId":"r2"}\n', "utf8");
+    await waitFor(() => fired.length === 2);
+    expect(fired[1]?.matchedFile).toBe("content/demo-run/00-topic.ready");
+    await triggers.dispose();
+  });
+
+  test("fires for every distinct matched file in a single debounce window", async () => {
+    const triggers = service();
+    await triggers.start();
+    await triggers.upsert({
+      ...triggerInput(),
+      debounceMs: 120,
+      glob: "content/**/01-content.ready",
+    });
+
+    const { mkdir } = await import("node:fs/promises");
+    const dirA = path.join(watchDir, "content", "slug-a");
+    const dirB = path.join(watchDir, "content", "slug-b");
+    await mkdir(dirA, { recursive: true });
+    await mkdir(dirB, { recursive: true });
+
+    await writeFile(path.join(dirA, "01-content.ready"), "a", "utf8");
+    await writeFile(path.join(dirB, "01-content.ready"), "b", "utf8");
+    await waitFor(() => fired.length === 2);
+
+    expect(fired.map((entry) => entry.matchedFile).sort()).toEqual([
+      "content/slug-a/01-content.ready",
+      "content/slug-b/01-content.ready",
+    ]);
+    await triggers.dispose();
+  });
+
+  test("runNow always fires even after an identical file already triggered", async () => {
+    const triggers = service();
+    await triggers.start();
+    const created = await triggers.upsert({
+      ...triggerInput(),
+      debounceMs: 50,
+      glob: "content/**/00-topic.ready",
+    });
+
+    const { mkdir } = await import("node:fs/promises");
+    const runDir = path.join(watchDir, "content", "manual-run");
+    await mkdir(runDir, { recursive: true });
+    await writeFile(path.join(runDir, "00-topic.ready"), "same", "utf8");
+    await waitFor(() => fired.length === 1);
+
+    await triggers.runNow(created.id);
+    expect(fired).toHaveLength(2);
+    expect(fired[1]?.matchedFile).toBeUndefined();
     await triggers.dispose();
   });
 

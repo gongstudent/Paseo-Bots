@@ -1,6 +1,6 @@
 import { promises as fs } from "node:fs";
 import { watch, type FSWatcher } from "node:fs";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import path from "node:path";
 import type { Logger } from "pino";
 import type { BotTrigger, BotTriggerInput } from "@getpaseo/protocol/messages";
@@ -57,13 +57,16 @@ function segmentMatches(segment: string, pattern: string): boolean {
   return true;
 }
 
-/** Replaces `{{path}}`, `{{file}}`, and `{{name}}` in a trigger's prompt template. */
+/** Replaces `{{path}}`, `{{file}}`, `{{name}}`, and `{{dir}}` in a trigger's prompt template. */
 export function renderTriggerPrompt(template: string, changedFile: string): string {
   const name = path.basename(changedFile);
+  const parent = path.dirname(changedFile);
+  const dir = parent === "." ? "" : path.basename(parent);
   return template
     .replaceAll("{{path}}", changedFile)
     .replaceAll("{{file}}", name)
-    .replaceAll("{{name}}", name);
+    .replaceAll("{{name}}", name)
+    .replaceAll("{{dir}}", dir);
 }
 
 export interface BotTriggerFireTarget {
@@ -72,6 +75,8 @@ export interface BotTriggerFireTarget {
   /** The directory the trigger watches, where the fired session runs. */
   cwd: string;
   projectId?: string;
+  /** Relative path of the file that triggered this fire (omitted for manual test runs). */
+  matchedFile?: string;
 }
 
 export interface BotTriggerServiceOptions {
@@ -101,6 +106,7 @@ export class BotTriggerService {
   private readonly now: () => Date;
   private triggers: BotTrigger[] = [];
   private readonly watches = new Map<string, ActiveWatch>();
+  private readonly lastFiredHashes = new Map<string, string>();
   private writes: Promise<unknown> = Promise.resolve();
   private disposed = false;
 
@@ -158,6 +164,7 @@ export class BotTriggerService {
       const next = current.filter((candidate) => candidate.id !== trigger.id);
       return [...next, trigger];
     });
+    this.clearFiredHashes(trigger.id);
     this.syncWatch(trigger);
     return trigger;
   }
@@ -173,6 +180,7 @@ export class BotTriggerService {
       return next;
     });
     this.stopWatch(triggerId);
+    this.clearFiredHashes(triggerId);
     return deleted;
   }
 
@@ -283,33 +291,69 @@ export class BotTriggerService {
     this.watches.delete(triggerId);
   }
 
+  private clearFiredHashes(triggerId: string): void {
+    const prefix = `${triggerId}::`;
+    for (const key of this.lastFiredHashes.keys()) {
+      if (key.startsWith(prefix)) {
+        this.lastFiredHashes.delete(key);
+      }
+    }
+  }
+
+  private async hashMatchedFile(absolutePath: string): Promise<string | null> {
+    try {
+      const stat = await fs.stat(absolutePath);
+      if (!stat.isFile()) return null;
+      const content = await fs.readFile(absolutePath);
+      return createHash("sha256").update(content).digest("hex");
+    } catch {
+      return null;
+    }
+  }
+
   private async handleChangedFiles(trigger: BotTrigger, files: string[]): Promise<void> {
     if (this.disposed) return;
-    const matched = files.find((file) =>
-      matchesTriggerGlob(
-        path.relative(trigger.watchPath, path.resolve(trigger.watchPath, file)),
-        trigger.glob,
-      ),
-    );
-    if (!matched) return;
-    const prompt = renderTriggerPrompt(trigger.promptTemplate, matched);
-    try {
-      await this.fire(
-        {
-          botId: trigger.botId,
-          prompt,
-          cwd: trigger.watchPath,
-          ...(trigger.projectId ? { projectId: trigger.projectId } : {}),
-        },
-        trigger,
-      );
-      await this.updateTrigger(trigger.id, {
-        lastTriggeredAt: this.now().toISOString(),
-        lastError: null,
-      });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      await this.updateTrigger(trigger.id, { lastError: message });
+    const seen = new Set<string>();
+    const matchedFiles: string[] = [];
+    for (const file of files) {
+      const normalized = path
+        .relative(trigger.watchPath, path.resolve(trigger.watchPath, file))
+        .replace(/\\/g, "/");
+      if (!normalized || normalized.startsWith("..") || seen.has(normalized)) continue;
+      if (matchesTriggerGlob(normalized, trigger.glob)) {
+        seen.add(normalized);
+        matchedFiles.push(normalized);
+      }
+    }
+    if (matchedFiles.length === 0) return;
+    for (const matched of matchedFiles) {
+      if (this.disposed) return;
+      const hash = await this.hashMatchedFile(path.resolve(trigger.watchPath, matched));
+      if (hash === null) continue;
+      const dedupKey = `${trigger.id}::${matched}`;
+      if (this.lastFiredHashes.get(dedupKey) === hash) continue;
+      this.lastFiredHashes.set(dedupKey, hash);
+      const prompt = renderTriggerPrompt(trigger.promptTemplate, matched);
+      try {
+        await this.fire(
+          {
+            botId: trigger.botId,
+            prompt,
+            cwd: trigger.watchPath,
+            matchedFile: matched,
+            ...(trigger.projectId ? { projectId: trigger.projectId } : {}),
+          },
+          trigger,
+        );
+        await this.updateTrigger(trigger.id, {
+          lastTriggeredAt: this.now().toISOString(),
+          lastError: null,
+        });
+      } catch (error) {
+        this.lastFiredHashes.delete(dedupKey);
+        const message = error instanceof Error ? error.message : String(error);
+        await this.updateTrigger(trigger.id, { lastError: message });
+      }
     }
   }
 

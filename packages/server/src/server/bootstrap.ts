@@ -1606,6 +1606,16 @@ async function assemblePaseoDaemon({
   // Bot enhancement stores: revision history, per-project memory, and folder-watch triggers.
   const botRevisionStore = new BotRevisionStore(config.paseoHome);
   const botMemoryStore = new BotMemoryStore(config.paseoHome);
+  const formatBotTriggerTitle = (botName: string, matchedFile?: string): string => {
+    const normalized = matchedFile?.trim().replace(/\\/g, "/");
+    if (!normalized) return `${botName} trigger`;
+    const segments = normalized.split("/").filter(Boolean);
+    const label =
+      segments.length >= 2 && segments[segments.length - 1]?.endsWith(".ready")
+        ? segments[segments.length - 2]
+        : segments[segments.length - 1];
+    return label ? `${botName} · ${label}` : `${botName} trigger`;
+  };
   const fireBotTrigger = async (target: BotTriggerFireTarget): Promise<void> => {
     const bot = daemonConfigStore
       .get()
@@ -1620,7 +1630,7 @@ async function assemblePaseoDaemon({
     await createAgent({
       kind: "mcp",
       provider: bot.provider,
-      title: `${bot.name} trigger`,
+      title: formatBotTriggerTitle(bot.name, target.matchedFile),
       initialPrompt: target.prompt,
       config: { cwd: target.cwd, model: bot.model, systemPrompt: bot.systemPrompt },
       workspaceId: workspace.workspaceId,

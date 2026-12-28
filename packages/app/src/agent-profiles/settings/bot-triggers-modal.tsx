@@ -25,11 +25,12 @@ const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
 type TriggerModel = ReturnType<typeof openBotTriggersModel>;
 
 const GLOB_PRESETS = [
+  "content/**/00-topic.ready",
+  "content/**/01-content.ready",
   "topics/*.md",
   "content/**/voiceover*.txt",
   "*.md",
   "output/*.mp4",
-  "**/*.json",
 ] as const;
 
 const DEBOUNCE_PRESETS = [
@@ -39,7 +40,7 @@ const DEBOUNCE_PRESETS = [
   { label: "5s", value: 5000 },
 ] as const;
 
-const PROMPT_VARS = ["{{path}}", "{{name}}"] as const;
+const PROMPT_VARS = ["{{path}}", "{{name}}", "{{dir}}"] as const;
 
 interface RecommendedTemplate {
   glob: string;
@@ -50,18 +51,18 @@ interface RecommendedTemplate {
 function getRecommendedTemplate(botId: string): RecommendedTemplate {
   if (botId === "content-studio") {
     return {
-      glob: "topics/*.md",
+      glob: "content/**/00-topic.ready",
       debounceMs: 3000,
       promptTemplate:
-        "检测到新的选题简报：{{path}}（文件名：{{name}}）。\n请先读取该选题简报和项目的 VOICE.md（如存在），完成视角复核与大纲，按 Content Studio SOP 推进，在确认节点停下来等我拍板。",
+        "检测到选题就绪信号：{{path}}（任务：{{dir}}）。\n请先读取 content/{{dir}}/pipeline.json 和 content/{{dir}}/00-topic-brief.md（以及 content/VOICE.md，如存在）。若 pipeline.json 中 autoRun 为 true，请以直通模式执行 Content Studio 全流程（跳过 Stage 3/6 人工确认），产出 01-research.md、02-outline.md、voiceover-clean.txt、video-handoff.md、03-qa-report.md；全部校验通过后，最后写入 content/{{dir}}/01-content.ready 交给 Video Studio。",
     };
   }
   if (botId === "video-studio") {
     return {
-      glob: "content/**/voiceover*.txt",
+      glob: "content/**/01-content.ready",
       debounceMs: 3000,
       promptTemplate:
-        "检测到口播稿更新：{{path}}。\n请先读取该口播稿，给出 16:9 / 9:16 镜头分镜大纲、预计时长和 Breezeblue 音色配音建议，等我确认后再开始渲染。",
+        "检测到内容就绪信号：{{path}}（任务：{{dir}}）。\n请先读取 content/{{dir}}/pipeline.json、content/{{dir}}/voiceover-clean.txt 和 content/{{dir}}/video-handoff.md。若 pipeline.json 中 autoRun 为 true，请直接按参数（未指定音色时使用 Breezeblue 默认音色）完成配音、分镜渲染、字幕合成与成片自检，输出到 output/{{dir}}/，并写入 content/{{dir}}/02-video.done（附成片路径与质检结论）。",
     };
   }
   if (botId === "topic-scout") {
