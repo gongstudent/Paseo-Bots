@@ -15,6 +15,14 @@ import {
   buildBotContextPreview,
 } from "../../agent/bot-runtime.js";
 import { discoverLocalSkills } from "../../agent/bot-skills.js";
+import { scanBotPipelineRuns } from "../../agent/bot-pipeline.js";
+import {
+  PIPELINE_CONTENT_TRIGGER_ID,
+  PIPELINE_VIDEO_TRIGGER_ID,
+  createPipelineBotProfiles,
+  createPipelineTriggerInputs,
+} from "../../agent/pipeline-preset.js";
+import { expandUserPath } from "../../path-utils.js";
 
 export interface BotSessionHost {
   emit(msg: SessionOutboundMessage): void;
@@ -114,6 +122,10 @@ export class BotSession {
         return this.handleTriggersDelete(msg);
       case "bot.triggers.run.request":
         return this.handleTriggersRun(msg);
+      case "bot.pipeline.status.request":
+        return this.handlePipelineStatus(msg);
+      case "bot.pipeline.install.request":
+        return this.handlePipelineInstall(msg);
       default:
         return undefined;
     }
@@ -515,6 +527,99 @@ export class BotSession {
       this.host.emit({
         type: "bot.triggers.run.response",
         payload: { trigger: null, error: describeError(error), requestId },
+      });
+    }
+  }
+
+  private async handlePipelineStatus(
+    msg: Extract<SessionInboundMessage, { type: "bot.pipeline.status.request" }>,
+  ): Promise<void> {
+    const { requestId, watchPath } = msg;
+    try {
+      const triggers = this.botTriggers ? await this.botTriggers.list() : [];
+      const installedWatchPaths = [
+        ...new Set(
+          triggers
+            .filter(
+              (trigger) =>
+                trigger.enabled &&
+                (trigger.id === PIPELINE_CONTENT_TRIGGER_ID ||
+                  trigger.id === PIPELINE_VIDEO_TRIGGER_ID ||
+                  trigger.glob?.includes(".ready")),
+            )
+            .map((trigger) => trigger.watchPath),
+        ),
+      ];
+      const roots = [
+        ...installedWatchPaths,
+        ...(watchPath?.trim() ? [expandUserPath(watchPath)] : []),
+      ];
+      const runs = await scanBotPipelineRuns(roots);
+      this.host.emit({
+        type: "bot.pipeline.status.response",
+        payload: { runs, installedWatchPaths, error: null, requestId },
+      });
+    } catch (error) {
+      this.logger.error({ err: error }, "bot.pipeline.status failed");
+      this.host.emit({
+        type: "bot.pipeline.status.response",
+        payload: { runs: [], installedWatchPaths: [], error: describeError(error), requestId },
+      });
+    }
+  }
+
+  private async handlePipelineInstall(
+    msg: Extract<SessionInboundMessage, { type: "bot.pipeline.install.request" }>,
+  ): Promise<void> {
+    const { requestId, projectId } = msg;
+    try {
+      if (!this.botTriggers) throw new Error("Bot triggers are not available on this daemon");
+      const watchPath = expandUserPath(msg.watchPath);
+      if (!watchPath.trim()) throw new Error("watchPath is required");
+      if (projectId) {
+        const project = await this.projectRegistry.get(projectId).catch(() => null);
+        if (!project) throw new Error(`No project has id '${projectId}'`);
+      }
+
+      const existingProfiles = this.savedBots();
+      const existingIds = new Set(existingProfiles.map((profile) => profile.id));
+      const preferredProvider =
+        existingProfiles.find((profile) => profile.id === BUILTIN_BOT_BUILDER_ID)?.provider ??
+        "claude";
+      const missingBots = createPipelineBotProfiles(preferredProvider).filter(
+        (profile) => !existingIds.has(profile.id),
+      );
+      if (missingBots.length > 0) {
+        await this.daemonConfigStore.patch({
+          agentProfiles: [...existingProfiles, ...missingBots],
+        });
+      }
+
+      const inputs = createPipelineTriggerInputs(watchPath, projectId);
+      const triggers = [];
+      for (const input of inputs) {
+        triggers.push(await this.botTriggers.upsert(input));
+      }
+
+      this.host.emit({
+        type: "bot.pipeline.install.response",
+        payload: {
+          addedBotIds: missingBots.map((profile) => profile.id),
+          triggers,
+          error: null,
+          requestId,
+        },
+      });
+    } catch (error) {
+      this.logger.error({ err: error }, "bot.pipeline.install failed");
+      this.host.emit({
+        type: "bot.pipeline.install.response",
+        payload: {
+          addedBotIds: [],
+          triggers: [],
+          error: describeError(error),
+          requestId,
+        },
       });
     }
   }

@@ -23,13 +23,74 @@ export function createBuiltinVideoStudioBot(preferredProvider?: string): AgentPr
     name: "Video Studio",
     icon: "sparkles",
     provider: preferredProvider ?? "claude",
+    thinkingOptionId: "high",
     isBuiltin: false,
     locked: false,
     skills: [...BUNDLED_STUDIO_SKILLS],
+    skillInstructions: `# Video Studio Orchestration & Worker Routing
+- Keep the main coordinator focused on creative direction, storyboard/shotbook planning, Breezeblue voice selection, checkpoints, and final delivery review.
+- Delegate heavy execution in parallel via \`create_agent\`, \`send_agent_prompt\`, and \`subscribe_agent\` (up to ~4 workers, no polling):
+  - **codex**: scene HTML/CSS/JS/Remotion coding, subtitle/timestamp scripts, FFmpeg/render automation, and build/test checks.
+  - **claude**: script tightening, narration polish, storyboard/visual critique, and QA review of rendered frames or delivery notes.
+- Before rendering narration, check the user’s chosen Breezeblue voice (or use the Voice Gallery / default voice if unspecified) and confirm aspect ratio and duration.
+- Anti-recursion rule: delegated worker subagents work strictly on their assigned slice and never spawn nested subagents.
+
+## Pipeline Pass-Through Mode (\`autoRun: true\` via \`01-content.ready\`)
+When triggered by \`content/<slug>/01-content.ready\` and \`content/<slug>/pipeline.json\` has \`"autoRun": true\`:
+- **Skip pre-render confirmation:** Read \`aspectRatio\` (default \`16:9\`), \`duration\`, \`useBreezeblue\` (default \`true\`), and \`voice\` from \`content/<slug>/pipeline.json\`, plus \`voiceover-clean.txt\` and \`video-handoff.md\`.
+- **Voice fallback:** If \`voice\` is empty, use the Breezeblue default voice automatically. Only hard-stop and write \`content/<slug>/pipeline.error.json\` (\`{"stage":"video","reason":"..."}\`) if Breezeblue API fails, rendering fails unrecoverably, or required input files are missing/empty.
+- **Completion marker:** Save the final MP4, subtitles, and \`DELIVERY_NOTES.md\` under \`output/<slug>/\`. Update \`pipeline.json\` (\`"stage": "done"\`, \`"status": "completed"\`, \`"outputPath": "output/<slug>/<final>.mp4"\`), and write \`content/<slug>/02-video.done\` as the final step.
+- Outside \`autoRun: true\`, keep normal pre-render confirmation.`,
     toolGroups: ["video", "orchestration"],
     defaultPanel: "video",
     placeholder: BUILTIN_VIDEO_BOT_PLACEHOLDER,
     notes: BUILTIN_VIDEO_BOT_NOTES,
+    launchFields: [
+      {
+        id: "aspectRatio",
+        label: "画幅",
+        type: "select",
+        options: ["16:9", "9:16"],
+        defaultValue: "16:9",
+      },
+      {
+        id: "duration",
+        label: "目标时长",
+        type: "text",
+        placeholder: "例如：60秒 / 3分钟",
+      },
+      {
+        id: "useBreezeblue",
+        label: "启用 Breezeblue 配音",
+        type: "toggle",
+        defaultValue: "true",
+      },
+      {
+        id: "voice",
+        label: "指定音色（名称或 ID）",
+        type: "text",
+        placeholder: "留空则使用默认音色或试听馆选择",
+      },
+    ],
+    quickPrompts: [
+      {
+        id: "storyboard",
+        label: "先出分镜方案",
+        prompt: "请先根据我的主题给出大纲、镜头分镜方案和配音节奏建议，确认后再开始渲染。",
+      },
+      {
+        id: "voiceover",
+        label: "配音与音色建议",
+        prompt: "请帮我审校这段口播稿的朗读节奏，并结合 Breezeblue 默认音色给出配音方案。",
+      },
+      {
+        id: "qa",
+        label: "成片自检",
+        prompt:
+          "请检查当前视频项目的音画同步、字幕排版、画面静止问题和输出文件状态，并给出最小修复方案。",
+      },
+    ],
+    projectMemoryEnabled: true,
   };
 }
 

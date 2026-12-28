@@ -1403,6 +1403,8 @@ export type BotTriggersListPayload = CorrelatedResponsePayload<"bot.triggers.lis
 export type BotTriggersUpsertPayload = CorrelatedResponsePayload<"bot.triggers.upsert.response">;
 export type BotTriggersDeletePayload = CorrelatedResponsePayload<"bot.triggers.delete.response">;
 export type BotTriggersRunPayload = CorrelatedResponsePayload<"bot.triggers.run.response">;
+export type BotPipelineStatusPayload = CorrelatedResponsePayload<"bot.pipeline.status.response">;
+export type BotPipelineInstallPayload = CorrelatedResponsePayload<"bot.pipeline.install.response">;
 export interface BotRequestOptions {
   requestId?: string;
   signal?: AbortSignal;
@@ -5990,6 +5992,39 @@ export class DaemonClientCore {
       signal: options.signal,
       timeout: options.timeout,
       message: { type: "bot.triggers.run.request", triggerId },
+    });
+  }
+
+  async getBotPipelineStatus(
+    watchPath?: string,
+    options: BotRequestOptions = {},
+  ): Promise<BotPipelineStatusPayload> {
+    this.assertBotEnhancementsSupported();
+    return this.sendNamespacedCorrelatedSessionRequest<"bot.pipeline.status.response">({
+      requestId: options.requestId,
+      signal: options.signal,
+      timeout: options.timeout,
+      message: {
+        type: "bot.pipeline.status.request",
+        ...(watchPath?.trim() ? { watchPath: watchPath.trim() } : {}),
+      },
+    });
+  }
+
+  async installBotPipeline(
+    input: { watchPath: string; projectId?: string },
+    options: BotRequestOptions = {},
+  ): Promise<BotPipelineInstallPayload> {
+    this.assertBotEnhancementsSupported();
+    return this.sendNamespacedCorrelatedSessionRequest<"bot.pipeline.install.response">({
+      requestId: options.requestId,
+      signal: options.signal,
+      timeout: options.timeout,
+      message: {
+        type: "bot.pipeline.install.request",
+        watchPath: input.watchPath,
+        ...(input.projectId ? { projectId: input.projectId } : {}),
+      },
     });
   }
 

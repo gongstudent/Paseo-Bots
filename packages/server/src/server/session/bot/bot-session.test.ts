@@ -437,6 +437,76 @@ describe("BotSession triggers", () => {
     expect(deleted.deleted).toBe(true);
   });
 
+  test("installs the built-in pipeline preset and reports live run progress", async () => {
+    const watchDir = path.join(home, "pipeline-watch");
+    const { mkdir, writeFile } = await import("node:fs/promises");
+    const runDir = path.join(watchDir, "content", "demo-video");
+    await mkdir(runDir, { recursive: true });
+    await writeFile(
+      path.join(runDir, "pipeline.json"),
+      JSON.stringify({
+        slug: "demo-video",
+        title: "Demo Video",
+        autoRun: true,
+        stage: "content_ready",
+        status: "running",
+        aspectRatio: "16:9",
+        duration: "2分钟",
+      }),
+      "utf8",
+    );
+    await writeFile(path.join(runDir, "00-topic.ready"), "{}", "utf8");
+    await writeFile(path.join(runDir, "01-content.ready"), "{}", "utf8");
+
+    await dispatch({
+      type: "bot.pipeline.install.request",
+      watchPath: watchDir,
+      requestId: "p1",
+    } as never);
+    const installed = lastResponse("bot.pipeline.install.response");
+    expect(installed.error).toBeNull();
+    expect((installed.triggers as unknown[]).length).toBe(2);
+    expect((installed.addedBotIds as string[]).sort()).toEqual([
+      "content-studio",
+      "topic-scout",
+      "ui-designer",
+      "video-studio",
+    ]);
+
+    // Installing again keeps existing Bots without duplicating them.
+    await dispatch({
+      type: "bot.pipeline.install.request",
+      watchPath: watchDir,
+      requestId: "p2",
+    } as never);
+    const reinstalled = lastResponse("bot.pipeline.install.response");
+    expect(reinstalled.error).toBeNull();
+    expect(reinstalled.addedBotIds).toEqual([]);
+
+    await dispatch({
+      type: "bot.pipeline.status.request",
+      requestId: "p3",
+    } as never);
+    const status = lastResponse("bot.pipeline.status.response");
+    expect(status.error).toBeNull();
+    expect(status.installedWatchPaths).toEqual([watchDir]);
+    const runs = status.runs as Array<{
+      slug: string;
+      topicStatus: string;
+      contentStatus: string;
+      videoStatus: string;
+      status: string;
+    }>;
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({
+      slug: "demo-video",
+      topicStatus: "done",
+      contentStatus: "done",
+      videoStatus: "pending",
+      status: "running",
+    });
+  });
+
   test("rejects a trigger for an unknown Bot or project", async () => {
     await dispatch({
       type: "bot.triggers.upsert.request",

@@ -64,14 +64,19 @@ export type {
   BotSkillsDiscoverPayload,
   BotSopApplyInput,
   BotSopApplyPayload,
+  BotPipelineInstallPayload,
+  BotPipelineStatusPayload,
   BotTriggersDeletePayload,
   BotTriggersListPayload,
+  BotTriggersRunPayload,
   BotTriggersUpsertPayload,
 } from "./daemon-client-core.js";
 export type {
   AgentProfile,
   BotDefaultPanel,
   BotLaunchField,
+  BotPipelineRun,
+  BotPipelineStepStatus,
   BotQuickPrompt,
   BotRevisionEntry,
   BotTrigger,
@@ -726,6 +731,10 @@ export interface PaseoBotActions {
     delete: DaemonClient["deleteBotTrigger"];
     run: DaemonClient["runBotTrigger"];
   };
+  readonly pipeline: {
+    status: DaemonClient["getBotPipelineStatus"];
+    install: DaemonClient["installBotPipeline"];
+  };
 }
 
 export interface PaseoApi {
@@ -994,6 +1003,10 @@ export function createPaseoApi(
         upsert: (trigger, options) => daemonClient.upsertBotTrigger(trigger, options),
         delete: (triggerId, options) => daemonClient.deleteBotTrigger(triggerId, options),
         run: (triggerId, options) => daemonClient.runBotTrigger(triggerId, options),
+      },
+      pipeline: {
+        status: (watchPath, options) => daemonClient.getBotPipelineStatus(watchPath, options),
+        install: (input, options) => daemonClient.installBotPipeline(input, options),
       },
     },
     projects: {

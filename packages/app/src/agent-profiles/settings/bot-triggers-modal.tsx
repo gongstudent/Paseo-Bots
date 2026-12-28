@@ -19,6 +19,7 @@ import { useBotApi } from "../internal/bot-api";
 import { openBotTriggersModel, type TriggerFormState } from "../internal/bot-operation-models";
 import { useBotOperationModel } from "../internal/use-bot-operation-model";
 import { BotModalBody, BotModalFooter, useBotSheetHeader } from "./bot-modal-chrome";
+import { BotPipelineSection } from "./bot-pipeline-section";
 
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
 
@@ -514,6 +515,9 @@ function BotTriggersContent({
     },
     [model, t, toast],
   );
+  const handlePipelineInstalled = useCallback(() => {
+    void model.load();
+  }, [model]);
   const footer = useMemo(
     () => (
       <BotModalFooter
@@ -548,22 +552,32 @@ function BotTriggersContent({
             model={model}
           />
         ) : (
-          <SettingsCard>
-            {state.triggers.length === 0 ? (
-              <SettingsRow label={t("botEnhancements.triggers.empty")} />
-            ) : (
-              state.triggers.map((trigger) => (
-                <TriggerRow
-                  key={trigger.id}
-                  trigger={trigger}
-                  pending={pending}
-                  model={model}
-                  onRun={handleRun}
-                />
-              ))
-            )}
-            <SettingsAddRow label={t("botEnhancements.triggers.add")} onPress={model.startCreate} />
-          </SettingsCard>
+          <>
+            <BotPipelineSection
+              api={api}
+              projects={projects}
+              onInstalled={handlePipelineInstalled}
+            />
+            <SettingsCard>
+              {state.triggers.length === 0 ? (
+                <SettingsRow label={t("botEnhancements.triggers.empty")} />
+              ) : (
+                state.triggers.map((trigger) => (
+                  <TriggerRow
+                    key={trigger.id}
+                    trigger={trigger}
+                    pending={pending}
+                    model={model}
+                    onRun={handleRun}
+                  />
+                ))
+              )}
+              <SettingsAddRow
+                label={t("botEnhancements.triggers.add")}
+                onPress={model.startCreate}
+              />
+            </SettingsCard>
+          </>
         )}
       </BotModalBody>
     </AdaptiveModalSheet>

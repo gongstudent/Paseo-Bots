@@ -4359,6 +4359,58 @@ export const BotTriggersRunResponseSchema = z.object({
   }),
 });
 
+export const BotPipelineStepStatusSchema = z.enum(["pending", "running", "done", "error"]);
+export type BotPipelineStepStatus = z.infer<typeof BotPipelineStepStatusSchema>;
+
+export const BotPipelineRunSchema = z.object({
+  slug: z.string(),
+  title: z.string(),
+  watchPath: z.string(),
+  stage: z.string(),
+  status: z.enum(["pending", "running", "completed", "error"]),
+  autoRun: z.boolean(),
+  topicStatus: BotPipelineStepStatusSchema,
+  contentStatus: BotPipelineStepStatusSchema,
+  videoStatus: BotPipelineStepStatusSchema,
+  aspectRatio: z.string().optional(),
+  duration: z.string().optional(),
+  outputPath: z.string().optional(),
+  error: z.string().optional(),
+  updatedAt: z.string(),
+});
+export type BotPipelineRun = z.infer<typeof BotPipelineRunSchema>;
+
+export const BotPipelineStatusRequestSchema = z.object({
+  type: z.literal("bot.pipeline.status.request"),
+  watchPath: z.string().optional(),
+  requestId: z.string(),
+});
+export const BotPipelineStatusResponseSchema = z.object({
+  type: z.literal("bot.pipeline.status.response"),
+  payload: z.object({
+    runs: z.array(BotPipelineRunSchema),
+    installedWatchPaths: z.array(z.string()),
+    error: z.string().nullable(),
+    requestId: z.string(),
+  }),
+});
+
+export const BotPipelineInstallRequestSchema = z.object({
+  type: z.literal("bot.pipeline.install.request"),
+  watchPath: z.string(),
+  projectId: z.string().optional(),
+  requestId: z.string(),
+});
+export const BotPipelineInstallResponseSchema = z.object({
+  type: z.literal("bot.pipeline.install.response"),
+  payload: z.object({
+    addedBotIds: z.array(z.string()),
+    triggers: z.array(BotTriggerSchema),
+    error: z.string().nullable(),
+    requestId: z.string(),
+  }),
+});
+
 export type BotRevisionsListRequest = z.infer<typeof BotRevisionsListRequestSchema>;
 export type BotRevisionsListResponse = z.infer<typeof BotRevisionsListResponseSchema>;
 export type BotRevisionsRollbackRequest = z.infer<typeof BotRevisionsRollbackRequestSchema>;
@@ -4396,6 +4448,10 @@ export type BotTriggersDeleteRequest = z.infer<typeof BotTriggersDeleteRequestSc
 export type BotTriggersDeleteResponse = z.infer<typeof BotTriggersDeleteResponseSchema>;
 export type BotTriggersRunRequest = z.infer<typeof BotTriggersRunRequestSchema>;
 export type BotTriggersRunResponse = z.infer<typeof BotTriggersRunResponseSchema>;
+export type BotPipelineStatusRequest = z.infer<typeof BotPipelineStatusRequestSchema>;
+export type BotPipelineStatusResponse = z.infer<typeof BotPipelineStatusResponseSchema>;
+export type BotPipelineInstallRequest = z.infer<typeof BotPipelineInstallRequestSchema>;
+export type BotPipelineInstallResponse = z.infer<typeof BotPipelineInstallResponseSchema>;
 
 export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   DaemonClientsListRequestSchema,
@@ -4438,6 +4494,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   BotTriggersUpsertRequestSchema,
   BotTriggersDeleteRequestSchema,
   BotTriggersRunRequestSchema,
+  BotPipelineStatusRequestSchema,
+  BotPipelineInstallRequestSchema,
   HubExecutionAgentCreateRequestSchema,
   HubExecutionAgentValidateRequestSchema,
   HubExecutionControlRequestSchema,
@@ -8942,6 +9000,8 @@ export const SessionOutboundMessageSchema = z.discriminatedUnion("type", [
   BotTriggersUpsertResponseSchema,
   BotTriggersDeleteResponseSchema,
   BotTriggersRunResponseSchema,
+  BotPipelineStatusResponseSchema,
+  BotPipelineInstallResponseSchema,
   HubExecutionAgentCreateResponseSchema,
   HubExecutionAgentValidateResponseSchema,
   HubExecutionControlResponseSchema,

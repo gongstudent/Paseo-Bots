@@ -27,7 +27,8 @@ import { mergeHostnames, parseHostnamesEnv, type HostnamesConfig } from "./hostn
 import { resolveGitProcessPolicy } from "../utils/git-process-scheduler.js";
 import { normalizeDaemonToolGroups, type ResolvedDaemonToolsConfig } from "./tools-config.js";
 import { BUILTIN_BOT_BUILDER_ID, type AgentProfile } from "@getpaseo/protocol/messages";
-import { createBuiltinBotBuilderBot, createBuiltinVideoStudioBot } from "./agent/builtin-bots.js";
+import { createBuiltinBotBuilderBot } from "./agent/builtin-bots.js";
+import { createPipelineBotProfiles } from "./agent/pipeline-preset.js";
 
 export {
   loadPersistedConfig,
@@ -632,7 +633,7 @@ function resolveAgentProfiles(
   const provider = resolveBuiltinBotProvider(persisted);
   const builder = createBuiltinBotBuilderBot(provider);
   const saved = persisted.daemon?.agentProfiles;
-  if (saved === undefined) return [createBuiltinVideoStudioBot(provider), builder];
+  if (saved === undefined) return [builder, ...createPipelineBotProfiles(provider)];
   return saved.some((profile) => profile.id === BUILTIN_BOT_BUILDER_ID)
     ? saved.map((profile) => (profile.id === BUILTIN_BOT_BUILDER_ID ? builder : profile))
     : [builder, ...saved];
