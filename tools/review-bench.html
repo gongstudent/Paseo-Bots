@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>离线审片台 · review-bench</title>
+    <style>
+      :root {
+        --bg: #0b0f14;
+        --panel: #121821;
+        --panel-2: #17202c;
+        --border: rgba(148, 163, 184, 0.22);
+        --border-strong: rgba(148, 163, 184, 0.42);
+        --text: #f1f5f9;
+        --dim: #cbd5e1;
+        --muted: #94a3b8;
+        --cyan: #22d3ee;
+        --green: #34d399;
+        --amber: #fbbf24;
+        --rose: #fb7185;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 16px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 15px;
+      }
+      .brand .pill {
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        color: var(--cyan);
+        background: rgba(34, 211, 238, 0.12);
+        border: 1px solid rgba(34, 211, 238, 0.35);
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      button,
+      .file-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border-strong);
+        background: var(--panel-2);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover,
+      .file-btn:hover {
+        border-color: var(--cyan);
+      }
+      button.primary {
+        background: var(--cyan);
+        color: #0b0f14;
+        border-color: var(--cyan);
+      }
+      button.danger {
+        color: var(--rose);
+        border-color: rgba(251, 113, 133, 0.45);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      input[type="file"] {
+        display: none;
+      }
+      main {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 370px;
+        min-height: 0;
+      }
+      .viewer-col {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        padding: 12px 16px;
+        gap: 10px;
+      }
+      .stage-wrap {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #070a0e;
+        border: 1px dashed var(--border-strong);
+        border-radius: 12px;
+        position: relative;
+        overflow: hidden;
+      }
+      .stage-wrap.dragover {
+        border-color: var(--cyan);
+        background: rgba(34, 211, 238, 0.06);
+      }
+      .empty-hint {
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+        padding: 20px;
+      }
+      .media-box {
+        position: relative;
+        display: none;
+        max-width: 100%;
+        max-height: 100%;
+        user-select: none;
+      }
+      .media-box.active {
+        display: inline-block;
+      }
+      .media-box video,
+      .media-box img {
+        display: block;
+        max-width: 100%;
+        max-height: calc(100vh - 230px);
+        background: #000;
+        border-radius: 4px;
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        cursor: crosshair;
+      }
+      .anno-box {
+        position: absolute;
+        border: 2px solid var(--amber);
+        background: rgba(251, 191, 36, 0.14);
+        pointer-events: none;
+      }
+      .anno-box.p0 {
+        border-color: var(--rose);
+        background: rgba(251, 113, 133, 0.18);
+      }
+      .anno-box.p2 {
+        border-color: var(--cyan);
+        background: rgba(34, 211, 238, 0.12);
+      }
+      .anno-box.selected {
+        box-shadow: 0 0 0 2px #fff;
+      }
+      .anno-box .tag {
+        position: absolute;
+        left: 0;
+        top: -22px;
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 800;
+        background: var(--amber);
+        color: #0b0f14;
+        white-space: nowrap;
+      }
+      .anno-box.p0 .tag {
+        background: var(--rose);
+      }
+      .anno-box.p2 .tag {
+        background: var(--cyan);
+      }
+      .anno-pin {
+        position: absolute;
+        width: 22px;
+        height: 22px;
+        margin-left: -11px;
+        margin-top: -11px;
+        border-radius: 50%;
+        background: var(--amber);
+        color: #0b0f14;
+        font-size: 11px;
+        font-weight: 900;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #0b0f14;
+        pointer-events: none;
+      }
+      .anno-pin.p0 {
+        background: var(--rose);
+      }
+      .anno-pin.p2 {
+        background: var(--cyan);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+      .controls .scrub {
+        flex: 1;
+        min-width: 160px;
+        accent-color: var(--cyan);
+      }
+      .mono-stat {
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        color: var(--dim);
+        white-space: nowrap;
+      }
+      .scene-strip {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+      .scene-chip {
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--dim);
+        font-size: 12px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .scene-chip.active {
+        border-color: var(--cyan);
+        color: var(--cyan);
+        background: rgba(34, 211, 238, 0.12);
+      }
+      .scene-chip.has-note {
+        border-color: var(--amber);
+      }
+      aside {
+        border-left: 1px solid var(--border);
+        background: var(--panel);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .draft-form {
+        padding: 12px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      select,
+      input[type="text"],
+      textarea {
+        width: 100%;
+        padding: 7px 9px;
+        border-radius: 7px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 13px;
+        font-family: inherit;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 68px;
+      }
+      .notes-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .note-card {
+        padding: 10px;
+        border-radius: 9px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        cursor: pointer;
+      }
+      .note-card.selected {
+        border-color: var(--cyan);
+      }
+      .note-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 12px;
+      }
+      .badge {
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: rgba(251, 191, 36, 0.16);
+        color: var(--amber);
+      }
+      .badge.p0 {
+        background: rgba(251, 113, 133, 0.2);
+        color: var(--rose);
+      }
+      .badge.p2 {
+        background: rgba(34, 211, 238, 0.16);
+        color: var(--cyan);
+      }
+      .note-text {
+        font-size: 13px;
+        color: var(--text);
+        line-height: 1.45;
+        white-space: pre-wrap;
+      }
+      .note-meta {
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .toast {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: rgba(52, 211, 153, 0.92);
+        color: #0b0f14;
+        font-size: 13px;
+        font-weight: 800;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+      }
+      .toast.show {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span>离线审片台</span>
+        <span class="pill">review-bench.html</span>
+      </div>
+      <div class="toolbar">
+        <label class="file-btn">
+          载入 Manifest
+          <input type="file" id="manifest-input" accept=".json,application/json" />
+        </label>
+        <label class="file-btn">
+          载入成片 MP4
+          <input type="file" id="video-input" accept="video/*" />
+        </label>
+        <label class="file-btn">
+          载入 PNG 关键帧
+          <input type="file" id="images-input" accept="image/*" multiple />
+        </label>
+        <label class="file-btn">
+          导入批注 JSON
+          <input type="file" id="notes-input" accept=".json,application/json" />
+        </label>
+        <button id="copy-prompt-btn">复制修镜清单</button>
+        <button id="export-btn" class="primary">导出 review-notes.json</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="viewer-col">
+        <div class="stage-wrap" id="drop-zone">
+          <div class="empty-hint" id="empty-hint">
+            拖拽或从顶部载入 <strong>scenes_manifest.json</strong> 与 <strong>成片 MP4</strong> 或 <strong>previews/*.png</strong>。<br />
+            在画面上<strong>点击打点</strong>或<strong>拖拽框选</strong>问题区域，右侧输入意见后一键导出 <code>review-notes.json</code>。<br />
+            快捷键：<code>Space</code> 播放/暂停 · <code>← / →</code> 步进帧或切图 · <code>[ / ]</code> 上/下一镜
+          </div>
+          <div class="media-box" id="media-box">
+            <video id="video" preload="metadata"></video>
+            <img id="image" alt="关键帧预览" />
+            <div class="overlay" id="overlay"></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="prev-btn" title="上一帧/图">◀</button>
+          <button id="play-btn" disabled>播放</button>
+          <button id="next-btn" title="下一帧/图">▶</button>
+          <input type="range" class="scrub" id="scrubber" min="0" max="1000" value="0" />
+          <span class="mono-stat" id="time-stat">00:00.000</span>
+          <span class="mono-stat" id="scene-stat">未载入分镜</span>
+        </div>
+
+        <div class="scene-strip" id="scene-strip"></div>
+      </section>
+
+      <aside>
+        <form class="draft-form" id="note-form">
+          <div class="form-row">
+            <input type="text" id="field-scene" placeholder="sceneId（如 s02）" />
+            <input type="text" id="field-time" placeholder="时间（ms 或帧名）" readonly />
+          </div>
+          <div class="form-row">
+            <select id="field-category">
+              <option value="排版">排版 / 间距</option>
+              <option value="遮挡">字幕 / 元素遮挡</option>
+              <option value="动效">动效 / 运镜</option>
+              <option value="数据">数据 / 事实标注</option>
+              <option value="字幕">字幕文案 / 断行</option>
+              <option value="配音">配音 / BGM 节奏</option>
+              <option value="其他">其他</option>
+            </select>
+            <select id="field-severity">
+              <option value="P1">P1 必改</option>
+              <option value="P0">P0 严重阻断</option>
+              <option value="P2">P2 优化建议</option>
+            </select>
+          </div>
+          <div class="mono-stat" id="box-stat">坐标：点击画面打点或拖拽框选（可选）</div>
+          <textarea id="field-note" placeholder="描述具体修改意见（例如：右上角印章压住标题，向左移 40px 并缩至 0.85）"></textarea>
+          <div class="form-row">
+            <button type="button" id="clear-box-btn">清除框选</button>
+            <button type="submit" class="primary" id="add-note-btn">添加批注</button>
+          </div>
+        </form>
+
+        <div class="notes-list" id="notes-list"></div>
+        <div style="padding: 8px 12px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+          <span class="mono-stat" id="notes-count">共 0 条批注</span>
+          <button type="button" class="danger" id="clear-all-btn">清空</button>
+        </div>
+      </aside>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = "paseo_review_bench_notes_v1";
+        const FPS = 30;
+
+        const state = {
+          mode: "empty", // "video" | "images" | "empty"
+          manifest: [],
+          manifestName: "",
+          videoName: "",
+          images: [], // { name, url, sceneId }
+          imageIdx: 0,
+          notes: [],
+          selectedNoteId: null,
+          pendingBox: null, // normalized { x, y, w, h }
+          dragStart: null,
+          tempRect: null,
+        };
+
+        const els = {
+          dropZone: document.getElementById("drop-zone"),
+          emptyHint: document.getElementById("empty-hint"),
+          mediaBox: document.getElementById("media-box"),
+          video: document.getElementById("video"),
+          image: document.getElementById("image"),
+          overlay: document.getElementById("overlay"),
+          scrubber: document.getElementById("scrubber"),
+          playBtn: document.getElementById("play-btn"),
+          prevBtn: document.getElementById("prev-btn"),
+          nextBtn: document.getElementById("next-btn"),
+          timeStat: document.getElementById("time-stat"),
+          sceneStat: document.getElementById("scene-stat"),
+          sceneStrip: document.getElementById("scene-strip"),
+          fieldScene: document.getElementById("field-scene"),
+          fieldTime: document.getElementById("field-time"),
+          fieldCategory: document.getElementById("field-category"),
+          fieldSeverity: document.getElementById("field-severity"),
+          fieldNote: document.getElementById("field-note"),
+          boxStat: document.getElementById("box-stat"),
+          noteForm: document.getElementById("note-form"),
+          notesList: document.getElementById("notes-list"),
+          notesCount: document.getElementById("notes-count"),
+          toast: document.getElementById("toast"),
+        };
+
+        function showToast(msg) {
+          els.toast.textContent = msg;
+          els.toast.classList.add("show");
+          window.setTimeout(() => els.toast.classList.remove("show"), 1800);
+        }
+
+        function formatMs(ms) {
+          const safe = Math.max(0, Math.round(ms || 0));
+          const min = Math.floor(safe / 60000);
+          const sec = Math.floor((safe % 60000) / 1000);
+          const rem = safe % 1000;
+          return `${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}.${String(rem).padStart(3, "0")}`;
+        }
+
+        function round4(n) {
+          return Math.round(n * 10000) / 10000;
+        }
+
+        function loadSavedNotes() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) state.notes = parsed;
+          } catch {
+            // ignore corrupted storage
+          }
+        }
+
+        function saveNotes() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.notes));
+          } catch {
+            // ignore quota errors
+          }
+        }
+
+        function inferSceneFromFilename(name) {
+          const match = name.match(/(scene[_-]?\d+|s\d{1,3})/i);
+          return match ? match[1].toLowerCase() : "";
+        }
+
+        function findSceneAtMs(ms) {
+          return state.manifest.find((s) => ms >= (s.startMs || 0) && ms < (s.endMs || Infinity)) || null;
+        }
+
+        function currentTimestampMs() {
+          if (state.mode === "video") return Math.round((els.video.currentTime || 0) * 1000);
+          const img = state.images[state.imageIdx];
+          if (!img) return 0;
+          const scene = state.manifest.find((s) => s.sceneId === img.sceneId);
+          return scene ? scene.startMs || 0 : 0;
+        }
+
+        function currentMediaDims() {
+          if (state.mode === "video") {
+            return { w: els.video.videoWidth || 1920, h: els.video.videoHeight || 1080 };
+          }
+          if (state.mode === "images") {
+            return { w: els.image.naturalWidth || 1920, h: els.image.naturalHeight || 1080 };
+          }
+          return { w: 1920, h: 1080 };
+        }
+
+        function currentSourceName() {
+          if (state.mode === "video") return state.videoName || "video.mp4";
+          const img = state.images[state.imageIdx];
+          return img ? img.name : "";
+        }
+
+        function syncHeaderAndFields() {
+          const ms = currentTimestampMs();
+          let sceneId = "";
+          if (state.mode === "video") {
+            const scene = findSceneAtMs(ms);
+            sceneId = scene ? scene.sceneId : "";
+            els.timeStat.textContent = `${formatMs(ms)} (f${Math.round((ms / 1000) * FPS)})`;
+            els.sceneStat.textContent = scene ? `${scene.sceneId} · ${scene.title || ""}` : "未匹配分镜";
+            els.fieldTime.value = `${ms} ms`;
+            if (els.video.duration) {
+              els.scrubber.value = String(Math.round((els.video.currentTime / els.video.duration) * 1000));
+            }
+          } else if (state.mode === "images") {
+            const img = state.images[state.imageIdx];
+            sceneId = img ? img.sceneId : "";
+            els.timeStat.textContent = img ? `${state.imageIdx + 1}/${state.images.length} · ${img.name}` : "0/0";
+            const scene = state.manifest.find((s) => s.sceneId === sceneId);
+            els.sceneStat.textContent = scene ? `${scene.sceneId} · ${scene.title || ""}` : sceneId || "无分镜";
+            els.fieldTime.value = img ? img.name : "";
+            els.scrubber.value =
+              state.images.length > 1
+                ? String(Math.round((state.imageIdx / (state.images.length - 1)) * 1000))
+                : "0";
+          }
+          if (sceneId) els.fieldScene.value = sceneId;
+          renderSceneStrip(sceneId);
+          renderOverlay();
+        }
+
+        function renderSceneStrip(activeSceneId) {
+          els.sceneStrip.innerHTML = "";
+          const noteCounts = new Map();
+          state.notes.forEach((n) => noteCounts.set(n.sceneId, (noteCounts.get(n.sceneId) || 0) + 1));
+          state.manifest.forEach((scene) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "scene-chip";
+            if (scene.sceneId === activeSceneId) btn.classList.add("active");
+            if (noteCounts.has(scene.sceneId)) btn.classList.add("has-note");
+            const count = noteCounts.get(scene.sceneId) || 0;
+            btn.textContent = `${scene.sceneId}${scene.title ? " " + scene.title : ""}${count ? ` (${count})` : ""}`;
+            btn.addEventListener("click", () => jumpToScene(scene));
+            els.sceneStrip.appendChild(btn);
+          });
+        }
+
+        function jumpToScene(scene) {
+          if (state.mode === "video") {
+            els.video.currentTime = (scene.startMs || 0) / 1000;
+            syncHeaderAndFields();
+            return;
+          }
+          const idx = state.images.findIndex((img) => img.sceneId === scene.sceneId);
+          if (idx >= 0) {
+            showImage(idx);
+          } else {
+            els.fieldScene.value = scene.sceneId;
+            showToast(`已选中 ${scene.sceneId}（当前未载入对应 PNG）`);
+          }
+        }
+
+        function showVideo(file) {
+          state.mode = "video";
+          state.videoName = file.name;
+          els.video.src = URL.createObjectURL(file);
+          els.video.style.display = "block";
+          els.image.style.display = "none";
+          els.emptyHint.style.display = "none";
+          els.mediaBox.classList.add("active");
+          els.playBtn.disabled = false;
+          showToast(`已载入视频：${file.name}`);
+        }
+
+        function loadImages(fileList) {
+          const files = [...fileList]
+            .filter((f) => f.type.startsWith("image/"))
+            .sort((a, b) => a.name.localeCompare(b.name));
+          if (files.length === 0) return;
+          state.images = files.map((f) => ({
+            name: f.name,
+            url: URL.createObjectURL(f),
+            sceneId: inferSceneFromFilename(f.name),
+          }));
+          state.mode = "images";
+          state.imageIdx = 0;
+          els.video.pause();
+          els.video.style.display = "none";
+          els.image.style.display = "block";
+          els.emptyHint.style.display = "none";
+          els.mediaBox.classList.add("active");
+          els.playBtn.disabled = true;
+          showImage(0);
+          showToast(`已载入 ${files.length} 张关键帧`);
+        }
+
+        function showImage(idx) {
+          if (state.images.length === 0) return;
+          state.imageIdx = Math.max(0, Math.min(state.images.length - 1, idx));
+          els.image.src = state.images[state.imageIdx].url;
+          syncHeaderAndFields();
+        }
+
+        function parseManifestJson(text, fileName) {
+          const parsed = JSON.parse(text);
+          const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed.scenes) ? parsed.scenes : null;
+          if (!list) throw new Error("Manifest 必须是数组或含 scenes 数组的对象");
+          state.manifest = list.map((item, idx) => ({
+            sceneId: item.sceneId || item.id || `s${String(idx + 1).padStart(2, "0")}`,
+            title: item.title || item.stamp || "",
+            startMs: Number(item.startMs || 0),
+            endMs: Number(item.endMs || 0),
+          }));
+          state.manifestName = fileName;
+          syncHeaderAndFields();
+          showToast(`已载入 ${state.manifest.length} 个分镜`);
+        }
+
+        function severityClass(sev) {
+          if (sev === "P0") return "p0";
+          if (sev === "P2") return "p2";
+          return "";
+        }
+
+        function notesVisibleNow() {
+          const ms = currentTimestampMs();
+          const curSource = currentSourceName();
+          const curScene = els.fieldScene.value.trim();
+          return state.notes.filter((n) => {
+            if (state.mode === "images") return n.source === curSource || (curScene && n.sceneId === curScene);
+            if (state.mode === "video") return Math.abs((n.timestampMs || 0) - ms) <= 1500;
+            return false;
+          });
+        }
+
+        function renderOverlay() {
+          els.overlay.innerHTML = "";
+          const visible = notesVisibleNow();
+          visible.forEach((note, idx) => {
+            if (!note.box) return;
+            const sevCls = severityClass(note.severity);
+            const isSelected = note.id === state.selectedNoteId;
+            if (note.box.w < 0.01 && note.box.h < 0.01) {
+              const pin = document.createElement("div");
+              pin.className = `anno-pin ${sevCls}`;
+              pin.style.left = `${note.box.x * 100}%`;
+              pin.style.top = `${note.box.y * 100}%`;
+              pin.textContent = String(idx + 1);
+              els.overlay.appendChild(pin);
+            } else {
+              const box = document.createElement("div");
+              box.className = `anno-box ${sevCls}${isSelected ? " selected" : ""}`;
+              box.style.left = `${note.box.x * 100}%`;
+              box.style.top = `${note.box.y * 100}%`;
+              box.style.width = `${note.box.w * 100}%`;
+              box.style.height = `${note.box.h * 100}%`;
+              const tag = document.createElement("span");
+              tag.className = "tag";
+              tag.textContent = `${note.severity} · ${note.sceneId || "—"}`;
+              box.appendChild(tag);
+              els.overlay.appendChild(box);
+            }
+          });
+          const draftBox = state.tempRect || state.pendingBox;
+          if (draftBox) {
+            if (draftBox.w < 0.01 && draftBox.h < 0.01) {
+              const pin = document.createElement("div");
+              pin.className = "anno-pin p2";
+              pin.style.left = `${draftBox.x * 100}%`;
+              pin.style.top = `${draftBox.y * 100}%`;
+              pin.textContent = "+";
+              els.overlay.appendChild(pin);
+            } else {
+              const box = document.createElement("div");
+              box.className = "anno-box p2 selected";
+              box.style.left = `${draftBox.x * 100}%`;
+              box.style.top = `${draftBox.y * 100}%`;
+              box.style.width = `${draftBox.w * 100}%`;
+              box.style.height = `${draftBox.h * 100}%`;
+              els.overlay.appendChild(box);
+            }
+          }
+        }
+
+        function updateBoxStat() {
+          if (!state.pendingBox) {
+            els.boxStat.textContent = "坐标：点击画面打点或拖拽框选（可选）";
+            return;
+          }
+          const dims = currentMediaDims();
+          const b = state.pendingBox;
+          const x = Math.round(b.x * dims.w);
+          const y = Math.round(b.y * dims.h);
+          const w = Math.round(b.w * dims.w);
+          const h = Math.round(b.h * dims.h);
+          els.boxStat.textContent =
+            b.w < 0.01 && b.h < 0.01
+              ? `打点：(${x}, ${y}) px`
+              : `框选：x=${x}, y=${y}, w=${w}, h=${h} px`;
+        }
+
+        function renderNotes() {
+          els.notesList.innerHTML = "";
+          els.notesCount.textContent = `共 ${state.notes.length} 条批注`;
+          state.notes.forEach((note) => {
+            const card = document.createElement("div");
+            card.className = `note-card${note.id === state.selectedNoteId ? " selected" : ""}`;
+            const head = document.createElement("div");
+            head.className = "note-head";
+            const left = document.createElement("div");
+            left.style.display = "flex";
+            left.style.gap = "6px";
+            left.style.alignItems = "center";
+            const badge = document.createElement("span");
+            badge.className = `badge ${severityClass(note.severity)}`;
+            badge.textContent = note.severity;
+            const title = document.createElement("strong");
+            title.textContent = `${note.sceneId || "未分镜"} · ${note.category}`;
+            left.appendChild(badge);
+            left.appendChild(title);
+            const del = document.createElement("button");
+            del.type = "button";
+            del.textContent = "删除";
+            del.style.padding = "2px 7px";
+            del.style.fontSize = "11px";
+            del.addEventListener("click", (e) => {
+              e.stopPropagation();
+              state.notes = state.notes.filter((item) => item.id !== note.id);
+              saveNotes();
+              renderNotes();
+              syncHeaderAndFields();
+            });
+            head.appendChild(left);
+            head.appendChild(del);
+
+            const body = document.createElement("div");
+            body.className = "note-text";
+            body.textContent = note.note;
+
+            const meta = document.createElement("div");
+            meta.className = "note-meta";
+            meta.innerHTML = `<span>${note.timestamp || formatMs(note.timestampMs)}</span><span>${note.box ? (note.box.w < 0.01 ? "点标" : "框选") : "全镜"}</span>`;
+
+            card.appendChild(head);
+            card.appendChild(body);
+            card.appendChild(meta);
+            card.addEventListener("click", () => {
+              state.selectedNoteId = note.id;
+              if (state.mode === "video" && Number.isFinite(note.timestampMs)) {
+                els.video.currentTime = note.timestampMs / 1000;
+              } else if (state.mode === "images" && note.source) {
+                const idx = state.images.findIndex((img) => img.name === note.source);
+                if (idx >= 0) showImage(idx);
+              }
+              renderNotes();
+              syncHeaderAndFields();
+            });
+            els.notesList.appendChild(card);
+          });
+        }
+
+        function buildExportPayload() {
+          return {
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            manifest: state.manifestName || null,
+            sourceMode: state.mode,
+            notes: state.notes.map((n) => ({
+              sceneId: n.sceneId,
+              timestamp: n.timestamp,
+              timestampMs: n.timestampMs,
+              frame: n.frame,
+              source: n.source,
+              category: n.category,
+              severity: n.severity,
+              box: n.box,
+              boxPx: n.boxPx,
+              note: n.note,
+            })),
+          };
+        }
+
+        function buildRepairPrompt() {
+          if (state.notes.length === 0) return "";
+          const grouped = new Map();
+          state.notes.forEach((n) => {
+            const key = n.sceneId || "未分镜";
+            if (!grouped.has(key)) grouped.set(key, []);
+            grouped.get(key).push(n);
+          });
+          const lines = ["请根据以下审片批注批量修改对应分镜 HTML，并**只重渲命中的分镜**："];
+          for (const [sceneId, items] of grouped.entries()) {
+            lines.push(`\n### ${sceneId}`);
+            items.forEach((n) => {
+              const coord = n.boxPx ? ` @ (${n.boxPx.x},${n.boxPx.y} ${n.boxPx.w}×${n.boxPx.h}px)` : "";
+              lines.push(`- [${n.severity}/${n.category}] ${n.timestamp}${coord}：${n.note}`);
+            });
+          }
+          lines.push(`\n命中需重渲分镜：${[...grouped.keys()].join(", ")}`);
+          return lines.join("\n");
+        }
+
+        // Overlay pointer handling (click pin or drag box)
+        function normPoint(e) {
+          const rect = els.overlay.getBoundingClientRect();
+          const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+          const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+          return { x, y };
+        }
+        els.overlay.addEventListener("pointerdown", (e) => {
+          state.dragStart = normPoint(e);
+          state.tempRect = { x: state.dragStart.x, y: state.dragStart.y, w: 0, h: 0 };
+          els.overlay.setPointerCapture(e.pointerId);
+        });
+        els.overlay.addEventListener("pointermove", (e) => {
+          if (!state.dragStart) return;
+          const cur = normPoint(e);
+          state.tempRect = {
+            x: Math.min(state.dragStart.x, cur.x),
+            y: Math.min(state.dragStart.y, cur.y),
+            w: Math.abs(cur.x - state.dragStart.x),
+            h: Math.abs(cur.y - state.dragStart.y),
+          };
+          renderOverlay();
+        });
+        els.overlay.addEventListener("pointerup", () => {
+          if (!state.dragStart || !state.tempRect) return;
+          state.pendingBox = {
+            x: round4(state.tempRect.x),
+            y: round4(state.tempRect.y),
+            w: round4(state.tempRect.w),
+            h: round4(state.tempRect.h),
+          };
+          state.dragStart = null;
+          state.tempRect = null;
+          updateBoxStat();
+          renderOverlay();
+          els.fieldNote.focus();
+        });
+
+        // Form submit
+        els.noteForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const noteText = els.fieldNote.value.trim();
+          if (!noteText) {
+            showToast("请先输入修改意见");
+            return;
+          }
+          const ms = currentTimestampMs();
+          const dims = currentMediaDims();
+          const box = state.pendingBox;
+          const boxPx = box
+            ? {
+                x: Math.round(box.x * dims.w),
+                y: Math.round(box.y * dims.h),
+                w: Math.round(box.w * dims.w),
+                h: Math.round(box.h * dims.h),
+              }
+            : null;
+          const item = {
+            id: `n_${Date.now()}_${state.notes.length}`,
+            sceneId: els.fieldScene.value.trim() || "unspecified",
+            timestamp: formatMs(ms),
+            timestampMs: ms,
+            frame: Math.round((ms / 1000) * FPS),
+            source: currentSourceName(),
+            category: els.fieldCategory.value,
+            severity: els.fieldSeverity.value,
+            box,
+            boxPx,
+            note: noteText,
+          };
+          state.notes.push(item);
+          state.selectedNoteId = item.id;
+          state.pendingBox = null;
+          els.fieldNote.value = "";
+          updateBoxStat();
+          saveNotes();
+          renderNotes();
+          syncHeaderAndFields();
+          showToast("已添加批注");
+        });
+
+        document.getElementById("clear-box-btn").addEventListener("click", () => {
+          state.pendingBox = null;
+          updateBoxStat();
+          renderOverlay();
+        });
+        document.getElementById("clear-all-btn").addEventListener("click", () => {
+          if (state.notes.length === 0) return;
+          if (!window.confirm("确定清空当前全部批注吗？")) return;
+          state.notes = [];
+          state.selectedNoteId = null;
+          saveNotes();
+          renderNotes();
+          syncHeaderAndFields();
+        });
+
+        // File inputs
+        document.getElementById("manifest-input").addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          file.text().then((txt) => parseManifestJson(txt, file.name)).catch((err) => showToast(err.message));
+          e.target.value = "";
+        });
+        document.getElementById("video-input").addEventListener("change", (e) => {
+          if (e.target.files[0]) showVideo(e.target.files[0]);
+          e.target.value = "";
+        });
+        document.getElementById("images-input").addEventListener("change", (e) => {
+          loadImages(e.target.files);
+          e.target.value = "";
+        });
+        document.getElementById("notes-input").addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          file.text().then((txt) => {
+            const parsed = JSON.parse(txt);
+            const list = Array.isArray(parsed) ? parsed : parsed.notes || [];
+            state.notes = list.map((n, i) => ({ ...n, id: n.id || `imp_${i}_${Date.now()}` }));
+            saveNotes();
+            renderNotes();
+            syncHeaderAndFields();
+            showToast(`已导入 ${state.notes.length} 条批注`);
+          }).catch(() => showToast("批注 JSON 解析失败"));
+          e.target.value = "";
+        });
+
+        // Drag & drop
+        els.dropZone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          els.dropZone.classList.add("dragover");
+        });
+        els.dropZone.addEventListener("dragleave", () => els.dropZone.classList.remove("dragover"));
+        els.dropZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          els.dropZone.classList.remove("dragover");
+          const files = [...e.dataTransfer.files];
+          const jsonFile = files.find((f) => f.name.endsWith(".json"));
+          const videoFile = files.find((f) => f.type.startsWith("video/"));
+          const imgFiles = files.filter((f) => f.type.startsWith("image/"));
+          if (jsonFile) jsonFile.text().then((t) => parseManifestJson(t, jsonFile.name)).catch(() => {});
+          if (videoFile) showVideo(videoFile);
+          else if (imgFiles.length > 0) loadImages(imgFiles);
+        });
+
+        // Playback & scrub
+        els.video.addEventListener("loadedmetadata", syncHeaderAndFields);
+        els.video.addEventListener("timeupdate", syncHeaderAndFields);
+        els.video.addEventListener("play", () => (els.playBtn.textContent = "暂停"));
+        els.video.addEventListener("pause", () => (els.playBtn.textContent = "播放"));
+        els.playBtn.addEventListener("click", () => {
+          if (state.mode !== "video") return;
+          if (els.video.paused) void els.video.play();
+          else els.video.pause();
+        });
+        els.prevBtn.addEventListener("click", () => {
+          if (state.mode === "video") els.video.currentTime = Math.max(0, els.video.currentTime - 1 / FPS);
+          else if (state.mode === "images") showImage(state.imageIdx - 1);
+        });
+        els.nextBtn.addEventListener("click", () => {
+          if (state.mode === "video") els.video.currentTime = Math.min(els.video.duration || 0, els.video.currentTime + 1 / FPS);
+          else if (state.mode === "images") showImage(state.imageIdx + 1);
+        });
+        els.scrubber.addEventListener("input", () => {
+          const ratio = Number(els.scrubber.value) / 1000;
+          if (state.mode === "video" && els.video.duration) {
+            els.video.currentTime = ratio * els.video.duration;
+          } else if (state.mode === "images" && state.images.length > 1) {
+            showImage(Math.round(ratio * (state.images.length - 1)));
+          }
+        });
+
+        // Keyboard shortcuts
+        window.addEventListener("keydown", (e) => {
+          const tag = document.activeElement ? document.activeElement.tagName : "";
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+          if (e.code === "Space" && state.mode === "video") {
+            e.preventDefault();
+            els.playBtn.click();
+          } else if (e.code === "ArrowLeft") {
+            els.prevBtn.click();
+          } else if (e.code === "ArrowRight") {
+            els.nextBtn.click();
+          } else if (e.key === "[" && state.manifest.length > 0) {
+            const idx = state.manifest.findIndex((s) => s.sceneId === els.fieldScene.value);
+            jumpToScene(state.manifest[Math.max(0, idx - 1)]);
+          } else if (e.key === "]" && state.manifest.length > 0) {
+            const idx = state.manifest.findIndex((s) => s.sceneId === els.fieldScene.value);
+            jumpToScene(state.manifest[Math.min(state.manifest.length - 1, idx + 1)]);
+          }
+        });
+
+        // Export & Copy prompt
+        document.getElementById("export-btn").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(buildExportPayload(), null, 2)], {
+            type: "application/json",
+          });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "review-notes.json";
+          a.click();
+          URL.revokeObjectURL(a.href);
+          showToast("已导出 review-notes.json");
+        });
+        document.getElementById("copy-prompt-btn").addEventListener("click", () => {
+          const prompt = buildRepairPrompt();
+          if (!prompt) {
+            showToast("暂无批注可复制");
+            return;
+          }
+          navigator.clipboard
+            .writeText(prompt)
+            .then(() => showToast("已复制修镜清单"))
+            .catch(() => showToast("复制失败，请直接导出 JSON"));
+        });
+
+        loadSavedNotes();
+        renderNotes();
+      })();
+    </script>
+  </body>
+</html>

@@ -3,7 +3,12 @@
   "options": {
     "typeAware": false
   },
-  "ignorePatterns": [".dev/**", "packages/react-native-enriched-markdown/**", "skills/**"],
+  "ignorePatterns": [
+    ".dev/**",
+    "packages/react-native-enriched-markdown/**",
+    "skills/**",
+    "templates/mg-styles-15/**"
+  ],
   "plugins": ["react", "react-perf", "unicorn", "typescript", "oxc", "import", "promise"],
   "jsPlugins": ["./scripts/oxlint/paseo-plugin.mjs"],
   "categories": {

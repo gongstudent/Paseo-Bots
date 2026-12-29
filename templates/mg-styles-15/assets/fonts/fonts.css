@@ -1,0 +1,4 @@
+/* Local font fallback stub so mg-styles-15 demos load cleanly offline without 404s. */
+body {
+  font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}

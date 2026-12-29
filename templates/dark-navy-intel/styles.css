@@ -1,0 +1,333 @@
+/* Dark-Navy Intelligence Command / FUI Design System — templates/dark-navy-intel/styles.css
+ * Cinema-grade tactical HUD aesthetic: matte slate-navy base, reticle corner brackets,
+ * coordinate edge rulers, deterministic scan beam, spotlight depth, zero SaaS bloat.
+ */
+
+:root {
+  --bg: #070b10;
+  --bg-elevated: #0c121a;
+  --surface: rgba(14, 21, 31, 0.88);
+  --surface-2: rgba(19, 29, 43, 0.92);
+  --surface-3: rgba(25, 39, 57, 0.96);
+  --border: rgba(148, 163, 184, 0.18);
+  --border-strong: rgba(34, 211, 238, 0.36);
+  --text: #f4f7fb;
+  --text-dim: #c6d2e1;
+  --text-muted: #7f92aa;
+  --cyan: #22d3ee;
+  --cyan-glow: rgba(34, 211, 238, 0.22);
+  --green: #34d399;
+  --green-soft: rgba(52, 211, 153, 0.13);
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.13);
+  --rose: #fb7185;
+  --rose-soft: rgba(251, 113, 133, 0.13);
+  --font-sans:
+    "InterVar", "NotoSansSC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui,
+    sans-serif;
+  --font-mono:
+    "JetBrains Mono", "Noto Sans Mono CJK SC", "Ubuntu Mono", "DejaVu Sans Mono", ui-monospace,
+    monospace;
+
+  /* Safe-zone layout constants (1920 x 1080) */
+  --canvas-w: 1920px;
+  --canvas-h: 1080px;
+  --safe-x: 96px;
+  --safe-top: 106px;
+  --subtitle-band: 150px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.canvas {
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 920px 580px at var(--spot-x, 50%) var(--spot-y, 44%),
+      rgba(34, 211, 238, 0.11) 0%,
+      transparent 70%
+    ),
+    radial-gradient(ellipse 720px 440px at 88% 88%, rgba(52, 211, 153, 0.07) 0%, transparent 65%),
+    linear-gradient(180deg, #070b10 0%, #0a1018 55%, #06090e 100%);
+}
+
+/* Precision engineering dot + minor crosshair grid */
+.bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    radial-gradient(rgba(34, 211, 238, 0.14) 1px, transparent 1px);
+  background-size:
+    96px 96px,
+    96px 96px,
+    48px 48px;
+  background-position:
+    0 0,
+    0 0,
+    24px 24px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Deterministic horizontal radar scan beam driven by --scan-y (0..100%) */
+.scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--scan-y, -15%);
+  height: 180px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(34, 211, 238, 0.03) 50%,
+    rgba(34, 211, 238, 0.11) 96%,
+    rgba(34, 211, 238, 0.32) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Edge coordinate ticks & cinematic vignette */
+.vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 180px rgba(0, 0, 0, 0.72);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ruler-x {
+  position: absolute;
+  top: 0;
+  left: var(--safe-x);
+  right: var(--safe-x);
+  height: 16px;
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(148, 163, 184, 0.28) 0 1px,
+    transparent 1px 40px
+  );
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.ruler-y {
+  position: absolute;
+  left: 14px;
+  top: var(--safe-top);
+  bottom: var(--subtitle-band);
+  width: 14px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(148, 163, 184, 0.28) 0 1px,
+    transparent 1px 40px
+  );
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.topbar {
+  position: absolute;
+  top: 30px;
+  left: var(--safe-x);
+  right: var(--safe-x);
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.chapter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 18px 7px 10px;
+  background: rgba(12, 18, 26, 0.9);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+}
+
+.chapter-pill .idx {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 800;
+  padding: 2px 9px;
+  background: var(--cyan);
+  color: #070b10;
+  letter-spacing: 0.06em;
+}
+
+.dossier-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.rec-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--rose);
+  box-shadow: 0 0 10px var(--rose);
+}
+
+/* Primary safe stage: bottom stops at 1080 - 150 = 930px (zero subtitle overlap) */
+.stage {
+  position: absolute;
+  top: var(--safe-top);
+  left: var(--safe-x);
+  right: var(--safe-x);
+  bottom: var(--subtitle-band);
+  z-index: 12;
+}
+
+.camera-wrap {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* Tactical HUD frame with 4 crisp corner reticle brackets */
+.hud-frame {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.hud-frame::before,
+.hud-frame::after,
+.reticle-br,
+.reticle-bl {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.hud-frame::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2.5px solid var(--cyan);
+  border-left: 2.5px solid var(--cyan);
+}
+
+.hud-frame::after {
+  top: -1px;
+  right: -1px;
+  border-top: 2.5px solid var(--cyan);
+  border-right: 2.5px solid var(--cyan);
+}
+
+.hud-frame > .reticle-bl {
+  bottom: -1px;
+  left: -1px;
+  border-bottom: 2.5px solid var(--cyan);
+  border-left: 2.5px solid var(--cyan);
+}
+
+.hud-frame > .reticle-br {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2.5px solid var(--cyan);
+  border-right: 2.5px solid var(--cyan);
+}
+
+.scene-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scene-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.scene-kicker::before {
+  content: "";
+  width: 24px;
+  height: 3px;
+  background: var(--cyan);
+}
+
+.scene-title {
+  font-size: 58px;
+  line-height: 1.1;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.scene-title .accent {
+  color: var(--cyan);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Mandatory corner tag for reconstructed UI / mock panels */
+.honest-tag {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  padding: 3px 10px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--amber);
+  background: rgba(7, 11, 16, 0.9);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  pointer-events: none;
+  z-index: 30;
+}

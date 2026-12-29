@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>bauhaus-geo — 几何包豪斯动态样片</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./components.css" />
+    <style>
+      .demo-panel {
+        position: absolute;
+        inset: 0;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        gap: 28px;
+      }
+      .demo-panel.active {
+        display: flex;
+      }
+      .stamp-stage {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 72px;
+        height: 440px;
+      }
+      .preview-bar {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 95;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        background: var(--ink);
+        border: 3px solid var(--ink);
+        box-shadow: 5px 5px 0 var(--red);
+      }
+      .preview-bar button {
+        background: transparent;
+        border: none;
+        color: var(--paper);
+        font-size: 13px;
+        font-weight: 800;
+        padding: 5px 10px;
+        cursor: pointer;
+      }
+      .preview-bar button.active {
+        background: var(--yellow);
+        color: var(--ink);
+      }
+      .preview-bar input[type="range"] {
+        width: 120px;
+        accent-color: var(--yellow);
+      }
+      .preview-bar.hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas">
+      <div class="geo-bar"></div>
+      <div class="geo-orb" id="geo-orb"></div>
+      <div class="geo-tri" id="geo-tri"></div>
+
+      <div class="topbar">
+        <div class="bh-brand">
+          <span class="bh-swatch"><i class="r"></i><i class="b"></i><i class="y"></i></span>
+          <span>bauhaus-geo</span>
+        </div>
+        <div class="bh-meta" id="tc-readout">00:00.000</div>
+      </div>
+
+      <div class="stage">
+        <div class="camera-wrap">
+          <div class="demo-panel" data-panel="diff">
+            <div>
+              <div class="bh-kicker">01 · DIFF SUBTRACT</div>
+              <div class="bh-title">对比减法：<span class="mark-red">删掉</span>冗余流程</div>
+            </div>
+            <div id="slot-diff"></div>
+          </div>
+
+          <div class="demo-panel" data-panel="stamp">
+            <div>
+              <div class="bh-kicker">02 · POSTER STAMP</div>
+              <div class="bh-title">高对比<span class="mark-blue">几何印章</span></div>
+            </div>
+            <div class="bh-block stamp-stage" id="slot-stamp" style="position: relative">
+              <div class="honest-tag">示意图</div>
+            </div>
+          </div>
+
+          <div class="demo-panel" data-panel="loop">
+            <div>
+              <div class="bh-kicker">03 · BAUHAUS LOOP</div>
+              <div class="bh-title">四步<span class="mark-red">确定性</span>闭环</div>
+            </div>
+            <div id="slot-loop"></div>
+          </div>
+
+          <div class="demo-panel" data-panel="chart">
+            <div>
+              <div class="bh-kicker">04 · BAR + LINE</div>
+              <div class="bh-title">返工耗时<span class="mark-blue">阶梯对比</span></div>
+            </div>
+            <div id="slot-chart" style="position: relative">
+              <div class="honest-tag">示意图</div>
+            </div>
+          </div>
+
+          <div class="demo-panel" data-panel="funnel">
+            <div>
+              <div class="bh-kicker">05 · QUADRANT FUNNEL</div>
+              <div class="bh-title">四象限<span class="mark-red">选题</span>漏斗</div>
+            </div>
+            <div id="slot-funnel"></div>
+          </div>
+
+          <div class="demo-panel" data-panel="cards">
+            <div>
+              <div class="bh-kicker">06 · THREE BLOCKS</div>
+              <div class="bh-title">上线前<span class="mark-blue">三步门禁</span></div>
+            </div>
+            <div id="slot-cards"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="slot-subs"></div>
+    </div>
+
+    <div class="preview-bar" id="preview-bar">
+      <button id="play-toggle">暂停</button>
+      <input type="range" id="scrub" min="0" max="4200" value="0" />
+      <button data-target="diff">减法</button>
+      <button data-target="stamp">印章</button>
+      <button data-target="loop">闭环</button>
+      <button data-target="chart">图表</button>
+      <button data-target="funnel">漏斗</button>
+      <button data-target="cards">三卡</button>
+    </div>
+
+    <script src="./common.js"></script>
+    <script src="./components.js"></script>
+    <script>
+      const B = window.Bauhaus;
+      const C = window.BauhausComponents;
+      const DURATION = 4200;
+
+      const cues = [
+        { startMs: 0, endMs: 2100, text: "几何包豪斯：高反差三原色，一秒抓眼球" },
+        { startMs: 2100, endMs: 4200, text: "无渐变无模糊，纯硬朗色块 + 确定性时钟" },
+      ];
+
+      const mounted = [
+        C.mountDiffSubtract(document.getElementById("slot-diff"), {
+          oldTitle: "整片直出",
+          oldItems: ["改错字重渲整片", "字幕重叠难定位", "沟通全靠截图圈画"],
+          newTitle: "分段流水线",
+          newItems: ["只重渲命中分镜", "150px 字幕安全带", "导出 JSON 批量修"],
+          deltaPct: 72,
+          deltaLabel: "省时比例",
+          startMs: 100,
+        }),
+        C.mountStamp(document.getElementById("slot-stamp"), { label: "已核验", startMs: 280, deg: -6 }),
+        C.mountStamp(document.getElementById("slot-stamp"), { label: "纯代码\n生成", shape: "circle", startMs: 700, deg: 5 }),
+        C.mountStamp(document.getElementById("slot-stamp"), { label: "示意图", tone: "yellow", startMs: 1120, deg: -3 }),
+        C.mountLoopDiagram(document.getElementById("slot-loop"), {
+          nodes: [
+            { idx: "01", label: "四类路由" },
+            { idx: "02", label: "分段 HTML" },
+            { idx: "03", label: "审片批注" },
+            { idx: "04", label: "局部重渲" },
+          ],
+          startMs: 100,
+        }),
+        C.mountDualLineChart(document.getElementById("slot-chart"), {
+          title: "多轮返工累计耗时（分钟，示意）",
+          labels: ["初稿", "1轮", "2轮", "3轮", "定稿"],
+          seriesA: { name: "分段局部", color: "#1B4D9B", values: [12, 16, 19, 21, 23] },
+          seriesB: { name: "整片重渲", color: "#D63626", values: [14, 29, 45, 60, 78] },
+          startMs: 100,
+        }),
+        C.mountQuadrantFunnel(document.getElementById("slot-funnel"), {
+          quadrants: [
+            { tag: "Q1 DROP", title: "泛盘点" },
+            { tag: "Q2 WIN", title: "强反差 + 实证", winner: true },
+            { tag: "Q3 HOLD", title: "纯吐槽" },
+            { tag: "Q4 SAVE", title: "长拆解" },
+          ],
+          tiers: [
+            { label: "信号池", count: 42, widthPct: 100 },
+            { label: "交叉核验", count: 16, widthPct: 82 },
+            { label: "淘汰筛选", count: 5, widthPct: 64 },
+            { label: "开拍立项", count: 1, widthPct: 48 },
+          ],
+          startMs: 100,
+        }),
+        C.mountThreeCardList(document.getElementById("slot-cards"), {
+          items: [
+            { num: "01", title: "静态校验", body: "禁用随机值，字号 ≥24px，底部 150px 留白。" },
+            { num: "02", title: "审片批注", body: "框选问题区域，导出 review-notes.json。" },
+            { num: "03", title: "局部合成", body: "只重渲命中分镜，FFmpeg 混入低电平 BGM。" },
+          ],
+          startMs: 100,
+        }),
+        C.mountSubtitlePill(document.getElementById("slot-subs"), cues),
+      ];
+
+      const orb = document.getElementById("geo-orb");
+      const tri = document.getElementById("geo-tri");
+      const tc = document.getElementById("tc-readout");
+      const scrub = document.getElementById("scrub");
+      const playToggle = document.getElementById("play-toggle");
+      const bar = document.getElementById("preview-bar");
+      const params = new URLSearchParams(window.location.search);
+      const isCapture = params.has("t");
+      if (isCapture) bar.classList.add("hidden");
+
+      let currentView = params.get("view") || "diff";
+      let playing = !isCapture;
+      let playTime = 0;
+      let lastTick = 0;
+
+      function setView(name) {
+        currentView = name;
+        document.querySelectorAll(".demo-panel").forEach((el) => {
+          el.classList.toggle("active", el.dataset.panel === name);
+        });
+        document.querySelectorAll("#preview-bar button[data-target]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.target === name);
+        });
+      }
+      setView(currentView);
+
+      B.registerScene(DURATION, (tMs) => {
+        B.bindGeoAccents(orb, tri, tMs, DURATION);
+        const s = Math.floor(tMs / 1000);
+        const r = Math.floor(tMs % 1000);
+        tc.textContent = `00:${String(s).padStart(2, "0")}.${String(r).padStart(3, "0")}`;
+        scrub.value = String(Math.round(tMs));
+        mounted.forEach((m) => m.update(tMs));
+      });
+
+      document.querySelectorAll("#preview-bar button[data-target]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setView(btn.dataset.target);
+          playTime = 0;
+          window.__PASEO_TIMELINE__.seek(0);
+        });
+      });
+      playToggle.addEventListener("click", () => {
+        playing = !playing;
+        playToggle.textContent = playing ? "暂停" : "播放";
+      });
+      scrub.addEventListener("input", () => {
+        playTime = Number(scrub.value);
+        window.__PASEO_TIMELINE__.seek(playTime);
+      });
+
+      if (!isCapture) {
+        function loop(now) {
+          if (!lastTick) lastTick = now;
+          const dt = now - lastTick;
+          lastTick = now;
+          if (playing) {
+            playTime = (playTime + dt) % DURATION;
+            window.__PASEO_TIMELINE__.seek(playTime);
+          }
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      }
+    </script>
+  </body>
+</html>

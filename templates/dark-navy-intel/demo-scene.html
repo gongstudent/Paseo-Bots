@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>dark-navy-intel — 电影级情报指挥台样片</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./components.css" />
+    <style>
+      .demo-panel {
+        position: absolute;
+        inset: 0;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        gap: 32px;
+      }
+      .demo-panel.active {
+        display: flex;
+      }
+      .demo-stamp-slot {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 96px;
+        height: 460px;
+      }
+      /* Interactive preview bar — automatically hidden when ?t=<ms> is set */
+      .preview-bar {
+        position: fixed;
+        top: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 95;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        background: rgba(7, 11, 16, 0.94);
+        border: 1px solid rgba(34, 211, 238, 0.4);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      }
+      .preview-bar button {
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text-dim);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 5px 10px;
+        cursor: pointer;
+      }
+      .preview-bar button.active {
+        background: var(--cyan);
+        color: #070b10;
+      }
+      .preview-bar .sep {
+        width: 1px;
+        height: 18px;
+        background: var(--border);
+        margin: 0 4px;
+      }
+      .preview-bar input[type="range"] {
+        width: 130px;
+        accent-color: var(--cyan);
+      }
+      .preview-bar.hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas" id="canvas">
+      <div class="bg-grid"></div>
+      <div class="scan-beam"></div>
+      <div class="vignette"></div>
+      <div class="ruler-x"></div>
+      <div class="ruler-y"></div>
+
+      <div class="topbar">
+        <div class="chapter-pill">
+          <span class="idx">FUI-01</span>
+          <span>dark-navy-intel · 情报指挥台</span>
+        </div>
+        <div class="dossier-ref">
+          <span class="rec-dot"></span>
+          <span id="tc-readout">TC 00:00.000</span>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="camera-wrap" id="camera">
+          <div class="demo-panel" data-panel="diff">
+            <div class="scene-header">
+              <div class="scene-kicker">01 · DIFF SUBTRACT</div>
+              <div class="scene-title">对比减法：<span class="accent">删掉</span>无效返工</div>
+            </div>
+            <div id="slot-diff"></div>
+          </div>
+
+          <div class="demo-panel" data-panel="stamp">
+            <div class="scene-header">
+              <div class="scene-kicker">02 · TACTICAL STAMP</div>
+              <div class="scene-title">落章 + 确定性<span class="accent">微震屏</span></div>
+            </div>
+            <div class="hud-frame demo-stamp-slot" id="slot-stamp">
+              <span class="reticle-bl"></span>
+              <span class="reticle-br"></span>
+              <div class="honest-tag">示意图</div>
+            </div>
+          </div>
+
+          <div class="demo-panel" data-panel="loop">
+            <div class="scene-header">
+              <div class="scene-kicker">03 · ENERGY LOOP</div>
+              <div class="scene-title">分段制作<span class="accent">能量闭环</span></div>
+            </div>
+            <div id="slot-loop"></div>
+          </div>
+
+          <div class="demo-panel" data-panel="chart">
+            <div class="scene-header">
+              <div class="scene-kicker">04 · DUAL METRIC TRACE</div>
+              <div class="scene-title">返工耗时<span class="accent">实时追踪</span>（示意）</div>
+            </div>
+            <div id="slot-chart" style="position: relative">
+              <div class="honest-tag">示意图</div>
+            </div>
+          </div>
+
+          <div class="demo-panel" data-panel="funnel">
+            <div class="scene-header">
+              <div class="scene-kicker">05 · TARGET LOCK FUNNEL</div>
+              <div class="scene-title">四象限<span class="accent">目标锁定</span>漏斗</div>
+            </div>
+            <div id="slot-funnel"></div>
+          </div>
+
+          <div class="demo-panel" data-panel="cards">
+            <div class="scene-header">
+              <div class="scene-kicker">06 · CHECKLIST PROTOCOL</div>
+              <div class="scene-title">交付前<span class="accent">三项硬门禁</span></div>
+            </div>
+            <div id="slot-cards"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="slot-subs"></div>
+    </div>
+
+    <div class="preview-bar" id="preview-bar">
+      <button id="play-toggle">暂停</button>
+      <input type="range" id="scrub" min="0" max="4200" value="0" />
+      <span class="sep"></span>
+      <button data-target="diff">减法</button>
+      <button data-target="stamp">落章</button>
+      <button data-target="loop">闭环</button>
+      <button data-target="chart">折线</button>
+      <button data-target="funnel">漏斗</button>
+      <button data-target="cards">三卡</button>
+    </div>
+
+    <script src="./common.js"></script>
+    <script src="./components.js"></script>
+    <script>
+      const T = window.Timeline;
+      const C = window.IntelComponents;
+      const DURATION = 4200;
+
+      const cues = [
+        { startMs: 0, endMs: 2100, text: "先做分段 HTML 与静态校验，再进审片台批量定位" },
+        { startMs: 2100, endMs: 4200, text: "仅重渲命中的分镜，字幕安全带 150px 零遮挡" },
+      ];
+
+      const mounted = [
+        C.mountDiffSubtract(document.getElementById("slot-diff"), {
+          oldTitle: "整片直出",
+          oldItems: ["改一个错字重渲 5 分钟", "字幕压字难以精准沟通", "每次返工等待时间翻倍"],
+          newTitle: "分段确定性管线",
+          newItems: ["只重渲命中分镜", "150px 字幕安全带", "JSON 坐标批量修镜"],
+          deltaPct: 72,
+          deltaLabel: "REWORK CUT",
+          startMs: 120,
+        }),
+        C.mountStamp(document.getElementById("slot-stamp"), { label: "已核验", sub: "EVIDENCE OK", tone: "green", startMs: 450, deg: -7 }),
+        C.mountStamp(document.getElementById("slot-stamp"), { label: "示意图", sub: "REBUILT UI", tone: "cyan", startMs: 1150, deg: 5 }),
+        C.mountLoopDiagram(document.getElementById("slot-loop"), {
+          coreLabel: "LOOP",
+          coreSub: "SEEK(tMs)",
+          nodes: [
+            { idx: "01", label: "四类路由", sub: "标注画面与 BGM" },
+            { idx: "02", label: "分段 HTML", sub: "确定性时钟" },
+            { idx: "03", label: "审片台批注", sub: "导出坐标 JSON" },
+            { idx: "04", label: "局部重渲", sub: "FFmpeg 合成" },
+          ],
+          startMs: 120,
+        }),
+        C.mountDualLineChart(document.getElementById("slot-chart"), {
+          title: "多轮返工累计耗时（分钟）",
+          labels: ["初稿", "1轮修", "2轮修", "3轮修", "定稿"],
+          seriesA: { name: "分段局部重渲", color: "#22d3ee", values: [12, 16, 19, 21, 23] },
+          seriesB: { name: "整片重渲", color: "#fb7185", values: [14, 29, 45, 60, 78] },
+          unit: "m",
+          startMs: 120,
+          drawMs: 2100,
+        }),
+        C.mountQuadrantFunnel(document.getElementById("slot-funnel"), {
+          quadrants: [
+            { tag: "Q1 · DROP", title: "泛盘点合集", note: "同质化高" },
+            { tag: "Q2 · LOCK", title: "强反差 + 实证", note: "信息增量最高", winner: true },
+            { tag: "Q3 · HOLD", title: "纯情绪观点", note: "缺一手证据" },
+            { tag: "Q4 · BACKLOG", title: "长篇源码拆解", note: "适合作系列" },
+          ],
+          tiers: [
+            { label: "原始信号池", count: 42, widthPct: 100 },
+            { label: "交叉核验", count: 16, widthPct: 82 },
+            { label: "反差淘汰", count: 5, widthPct: 64 },
+            { label: "拍板开拍", count: 1, widthPct: 48 },
+          ],
+          startMs: 120,
+        }),
+        C.mountThreeCardList(document.getElementById("slot-cards"), {
+          items: [
+            { num: "01", title: "确定性红线", body: "禁用随机值与系统时钟，同一 tMs 反复 seek 逐像素一致。" },
+            { num: "02", title: "审片台批注", body: "在 review-bench.html 框选问题区，一键导出 JSON。", tone: "green" },
+            { num: "03", title: "局部合成", body: "只重渲命中分镜，FFmpeg 混入低电平 BGM 并复检。", tone: "amber" },
+          ],
+          startMs: 120,
+        }),
+        C.mountSubtitlePill(document.getElementById("slot-subs"), cues),
+      ];
+
+      const canvas = document.getElementById("canvas");
+      const camera = document.getElementById("camera");
+      const tcReadout = document.getElementById("tc-readout");
+      const scrub = document.getElementById("scrub");
+      const playToggle = document.getElementById("play-toggle");
+      const previewBar = document.getElementById("preview-bar");
+      const params = new URLSearchParams(window.location.search);
+      const isHeadlessCapture = params.has("t");
+      if (isHeadlessCapture) previewBar.classList.add("hidden");
+
+      let currentView = params.get("view") || "diff";
+      let playing = !isHeadlessCapture;
+      let playTime = 0;
+      let lastTick = 0;
+
+      function setView(name) {
+        currentView = name;
+        document.querySelectorAll(".demo-panel").forEach((el) => {
+          el.classList.toggle("active", el.dataset.panel === name);
+        });
+        document.querySelectorAll("#preview-bar button[data-target]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.target === name);
+        });
+      }
+      setView(currentView);
+
+      function fmtTc(ms) {
+        const s = Math.floor(ms / 1000);
+        const r = Math.floor(ms % 1000);
+        return `TC 00:${String(s).padStart(2, "0")}.${String(r).padStart(3, "0")}`;
+      }
+
+      T.registerScene(DURATION, (tMs) => {
+        T.bindAtmosphere(canvas, tMs, DURATION);
+        T.bindCamera(camera, tMs, DURATION, {
+          fromScale: 1.0,
+          toScale: 1.028,
+          txFrom: currentView === "stamp" ? 0 : -8,
+          txTo: currentView === "stamp" ? 0 : 8,
+          punchMs: currentView === "stamp" ? 450 : undefined,
+        });
+        tcReadout.textContent = fmtTc(tMs);
+        scrub.value = String(Math.round(tMs));
+        mounted.forEach((m) => m.update(tMs));
+      });
+
+      document.querySelectorAll("#preview-bar button[data-target]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setView(btn.dataset.target);
+          playTime = 0;
+          window.__PASEO_TIMELINE__.seek(0);
+        });
+      });
+      playToggle.addEventListener("click", () => {
+        playing = !playing;
+        playToggle.textContent = playing ? "暂停" : "播放";
+      });
+      scrub.addEventListener("input", () => {
+        playTime = Number(scrub.value);
+        window.__PASEO_TIMELINE__.seek(playTime);
+      });
+
+      if (!isHeadlessCapture) {
+        function loop(now) {
+          if (!lastTick) lastTick = now;
+          const dt = now - lastTick;
+          lastTick = now;
+          if (playing) {
+            playTime = (playTime + dt) % DURATION;
+            window.__PASEO_TIMELINE__.seek(playTime);
+          }
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      }
+    </script>
+  </body>
+</html>

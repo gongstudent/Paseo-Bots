@@ -30,12 +30,13 @@ const TOPIC_SCOUT_SOP = `# Topic Scout SOP
 4. **交付选题池（唯一人工 Checkpoint）**：输出 Top N 选题卡片（标题、钩子、核心冲突、证据摘要、建议形式），并一次性请用户确认：
    - 选定的选题编号
    - 画幅（默认 \`16:9\`，竖屏 \`9:16\`）与目标时长（默认 \`2-3分钟\`）
+   - 动效风格模板 \`stylePreset\`（默认 \`auto\`；可选 \`dark-navy-intel\` / \`bauhaus-geo\` / \`warm-paper-dossier\` / \`editorial-dual-tone\` 或 \`mg-styles-15\` ID 如 \`01-flat-vector\` / \`03-isometric\` / \`09-bauhaus\` / \`12-aurora-glass\` / \`22-hud\`）
    - Breezeblue 音色（留空 = 自动使用默认音色）
    - 目标平台（默认 \`B站\`）与是否开启全自动直通（默认 \`autoRun: true\`）
 5. **原子启动流水线（写入顺序严格固定）**：
    1. 生成简短英文 \`slug\`（如 \`agent-trust-wall-202612\`）。
-   2. 写入 \`content/<slug>/00-topic-brief.md\`（选定角度、目标读者、一手证据链接、社区原话、待核实项、3 个标题备选、建议画幅/时长/节奏）。
-   3. 写入 \`content/<slug>/pipeline.json\`（含 \`slug\`、\`title\`、\`autoRun: true\`、\`stage: "topic_ready"\`、\`status: "running"\`、\`platforms\`、\`language\`、\`aspectRatio\`、\`duration\`、\`useBreezeblue: true\`、\`voice\`、\`briefPath\`、\`createdAt\`）。
+   2. 写入 \`content/<slug>/00-topic-brief.md\`（选定角度、目标读者、一手证据链接、社区原话、待核实项、3 个标题备选、建议画幅/时长/风格/节奏）。
+   3. 写入 \`content/<slug>/pipeline.json\`（含 \`slug\`、\`title\`、\`autoRun: true\`、\`stage: "topic_ready"\`、\`status: "running"\`、\`platforms\`、\`language\`、\`aspectRatio\`、\`duration\`、\`stylePreset\`、\`useBreezeblue: true\`、\`voice\`、\`briefPath\`、\`createdAt\`）。
    4. **最后一步**写入 \`content/<slug>/00-topic.ready\`（\`{"slug":"<slug>","runId":"<ISO时间>"}\`）。
    5. 告知用户流水线已启动、监控目录 \`content/<slug>/\` 与成品目录 \`output/<slug>/\`。
 
@@ -64,7 +65,11 @@ const CONTENT_STUDIO_SOP = `# Content Studio SOP
 ## Step-by-Step Workflow
 1. **多源核验（\`01-research.md\`）**：按 Tier 1（官方文档/源码/发布说明）→ Tier 2（实战复盘）→ Tier 3（社区原话）交叉核验，记录矛盾与 \`[待核实]\` / \`[待补直链]\`。
 2. **角度淘汰与大纲（\`02-outline.md\`）**：比较 3 个差异化角度并淘汰平庸选项；确定标题+封面互补方案、开头钩子与保留率节拍表；读取 \`content/VOICE.md\`（如存在）保持口吻一致。
-3. **原生写作**：输出目标平台成稿、纯净口播稿 \`voiceover-clean.txt\`（按中文约 240 字/分钟估算时长）以及 \`video-handoff.md\`。
+3. **原生写作与交接清单（按 \`templates/handoff-checklist.md\`）**：输出目标平台成稿、纯净口播稿 \`voiceover-clean.txt\`（按中文约 240 字/分钟估算时长）以及 \`video-handoff.md\`——必须包含：
+   - **四类画面路由标注**：逐段标明 \`真人口播\` / \`实拍佐证\` / \`AI 氛围素材\` / \`代码动效\`（涉及操作演示或界面解释时，优先代码重建干净可控 UI 并标 \`示意图\`）；
+   - **推荐风格 \`stylePreset\`**（透传 \`pipeline.json\` 中的值，若为 \`auto\` 则从 \`templates/README.md\` 及 \`templates/mg-styles-15/\` 中按题材推荐最匹配的一款）；
+   - **运镜变化与组件建议**（相邻两镜运镜不雷同）；
+   - **BGM 生成提示词**（适配 Suno 等工具、低电平铺底、无歌词、避开 \`300Hz–3.5kHz\` 人声频段）。
 4. **去 AI 味审校（\`03-qa-report.md\`）**：检查假对比、空话套话、强凑三段式、虚假拟人、层叠「的」、结论复读；每条事实回溯到 \`E-xx\`，列出 \`[待核实]\` 项与 \`[你补一句]\` 槽位。
 5. **交接输出**：完成全部 5 份文件（\`01-research.md\`、\`02-outline.md\`、\`voiceover-clean.txt\`、\`video-handoff.md\`、\`03-qa-report.md\`）。
 
@@ -316,7 +321,7 @@ export function createPipelineTriggerInputs(
       glob: "content/**/00-topic.ready",
       debounceMs: 3000,
       promptTemplate:
-        '检测到选题就绪信号：{{path}}（任务：{{dir}}）。\n请先读取 content/{{dir}}/pipeline.json 和 content/{{dir}}/00-topic-brief.md（以及 content/VOICE.md，如存在）。\n若 pipeline.json 中 autoRun 为 true，请以直通模式执行 Content Studio 全流程（跳过常规人工确认；无证据的论断降级删除或标 [待核实] 写入 03-qa-report.md，仅在几乎全无可用信源无法成稿时硬停并写入 content/{{dir}}/pipeline.error.json）。\n严禁调用 spawn_bot_worker 拉起 video-studio；产出 01-research.md、02-outline.md、voiceover-clean.txt、video-handoff.md、03-qa-report.md 并校验通过后，更新 pipeline.json stage="content_ready"，最后写入 content/{{dir}}/01-content.ready 触发 Video Studio。',
+        '检测到选题就绪信号：{{path}}（任务：{{dir}}）。\n请先读取 content/{{dir}}/pipeline.json 和 content/{{dir}}/00-topic-brief.md（以及 content/VOICE.md、templates/handoff-checklist.md，如存在）。\n若 pipeline.json 中 autoRun 为 true，请以直通模式执行 Content Studio 全流程（跳过常规人工确认；无证据的论断降级删除或标 [待核实] 写入 03-qa-report.md，仅在几乎全无可用信源无法成稿时硬停并写入 content/{{dir}}/pipeline.error.json）。\nvideo-handoff.md 必须完成四类画面路由标注（真人口播/实拍佐证/AI氛围素材/代码动效，重建 UI 标「示意图」）、推荐 stylePreset 与 Suno 低电平 BGM 提示词。\n严禁调用 spawn_bot_worker 拉起 video-studio；产出 01-research.md、02-outline.md、voiceover-clean.txt、video-handoff.md、03-qa-report.md 并校验通过后，更新 pipeline.json stage="content_ready"，最后写入 content/{{dir}}/01-content.ready 触发 Video Studio。',
       enabled: true,
     },
     {
@@ -327,7 +332,7 @@ export function createPipelineTriggerInputs(
       glob: "content/**/01-content.ready",
       debounceMs: 3000,
       promptTemplate:
-        '检测到内容就绪信号：{{path}}（任务：{{dir}}）。\n请先读取 content/{{dir}}/pipeline.json、content/{{dir}}/voiceover-clean.txt 和 content/{{dir}}/video-handoff.md。\n若 pipeline.json 中 autoRun 为 true，请直接按 pipeline.json 中的 aspectRatio / duration / voice（voice 为空时自动使用 Breezeblue 默认音色）跳过渲染前确认，并行派子 agent 完成配音、分镜渲染、字幕合成与成片自检（若 Breezeblue API 报错或缺少必要输入文件则写入 content/{{dir}}/pipeline.error.json 并停止）。\n成品输出到 output/{{dir}}/（含最终 MP4 与 DELIVERY_NOTES.md，若有 [待核实] 项一并标注），最后更新 pipeline.json status="completed"、stage="done"，并写入 content/{{dir}}/02-video.done。',
+        '检测到内容就绪信号：{{path}}（任务：{{dir}}）。\n请先读取 content/{{dir}}/pipeline.json、content/{{dir}}/voiceover-clean.txt、content/{{dir}}/video-handoff.md 和 docs/video-production-sop.md。\n若 pipeline.json 中 autoRun 为 true，请直接按 aspectRatio / duration / stylePreset / voice（voice 为空时自动使用 Breezeblue 默认音色）跳过渲染前确认：\n- 若 stylePreset 属 mg-styles-15（01-flat-vector..22-hud），先读 templates/mg-styles-15/prompts/<id>.md 定风格，再借鉴 templates/mg-styles-15/demos/<id>/ 的动效函数与色板写分段 HTML（不照搬 10s 固定剧情）；\n- 若属 dark-navy-intel / bauhaus-geo，直接复用对应 styles.css / common.js / components.{css,js}；\n- 严格执行静态校验（零随机值、150px 字幕安全带、字号 >=24px、重建 UI 标「示意图」），保留 scenes_manifest.json 与 previews/{{dir}}/ 关键帧供 tools/review-bench.html 批注。\n成品输出到 output/{{dir}}/（含最终 MP4、字幕、DELIVERY_NOTES.md 及 BGM 提示词，若有 [待核实] 项一并标注），最后更新 pipeline.json status="completed"、stage="done"，并写入 content/{{dir}}/02-video.done。',
       enabled: true,
     },
   ];

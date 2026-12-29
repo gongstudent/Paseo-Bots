@@ -18,6 +18,7 @@
     "**/*.icon/**",
     "packages/react-native-enriched-markdown/**",
     "skills/huashu-art-motion/**",
-    "skills/video-talkcraft/**"
+    "skills/video-talkcraft/**",
+    "templates/mg-styles-15/**"
   ]
 }

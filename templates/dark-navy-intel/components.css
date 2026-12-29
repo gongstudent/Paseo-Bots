@@ -1,0 +1,429 @@
+/* Cinema FUI Components — templates/dark-navy-intel/components.css */
+
+/* 1. Multi-Ring Tactical Stamp */
+.dni-stamp-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.dni-stamp-ring {
+  position: absolute;
+  inset: -18px;
+  border: 2px dashed rgba(34, 211, 238, 0.35);
+  border-radius: 14px;
+  pointer-events: none;
+}
+.dni-stamp {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 36px;
+  border: 4px solid var(--rose);
+  color: var(--rose);
+  background: rgba(7, 11, 16, 0.9);
+  box-shadow:
+    inset 0 0 0 2px rgba(251, 113, 133, 0.25),
+    0 0 36px rgba(251, 113, 133, 0.2),
+    0 18px 40px rgba(0, 0, 0, 0.6);
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.dni-stamp small {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.24em;
+  margin-top: 4px;
+  opacity: 0.85;
+}
+.dni-stamp.tone-cyan {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  box-shadow:
+    inset 0 0 0 2px rgba(34, 211, 238, 0.25),
+    0 0 36px rgba(34, 211, 238, 0.22),
+    0 18px 40px rgba(0, 0, 0, 0.6);
+}
+.dni-stamp.tone-green {
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow:
+    inset 0 0 0 2px rgba(52, 211, 153, 0.25),
+    0 0 36px rgba(52, 211, 153, 0.22),
+    0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* 2. Tactical Diff Subtract */
+.dni-diff {
+  display: grid;
+  grid-template-columns: 1fr 220px 1fr;
+  align-items: stretch;
+  gap: 28px;
+  width: 100%;
+}
+.dni-diff-col {
+  padding: 30px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.dni-diff-col.old {
+  border-left: 4px solid var(--rose);
+}
+.dni-diff-col.new {
+  border-left: 4px solid var(--green);
+}
+.dni-diff-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.dni-diff-badge {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  padding: 3px 10px;
+  letter-spacing: 0.08em;
+}
+.dni-diff-badge.old {
+  color: var(--rose);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  background: var(--rose-soft);
+}
+.dni-diff-badge.new {
+  color: var(--green);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  background: var(--green-soft);
+}
+.dni-diff-item {
+  position: relative;
+  font-size: 28px;
+  line-height: 1.4;
+  color: var(--text-dim);
+  padding: 16px 20px;
+  background: rgba(7, 11, 16, 0.62);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.dni-diff-item.cut::after {
+  content: "";
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: 50%;
+  height: 5px;
+  background: linear-gradient(90deg, var(--rose), #ff3b5c);
+  box-shadow: 0 0 14px rgba(251, 113, 133, 0.7);
+  transform-origin: left center;
+  transform: rotate(-1.5deg) scaleX(var(--strike, 0));
+}
+.dni-diff-item.keep {
+  border-color: rgba(52, 211, 153, 0.4);
+  background: rgba(52, 211, 153, 0.08);
+  color: var(--text);
+}
+.dni-diff-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.dni-diff-num {
+  font-family: var(--font-mono);
+  font-size: 62px;
+  font-weight: 900;
+  color: var(--green);
+  line-height: 1;
+  text-shadow: 0 0 28px rgba(52, 211, 153, 0.35);
+}
+.dni-diff-sub {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+/* 3. Closed-Loop Energy Flow Diagram */
+.dni-loop {
+  position: relative;
+  width: 100%;
+  height: 560px;
+}
+.dni-loop svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.dni-loop-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-family: var(--font-mono);
+  pointer-events: none;
+}
+.dni-loop-core .big {
+  font-size: 44px;
+  font-weight: 900;
+  color: var(--cyan);
+  letter-spacing: 0.08em;
+}
+.dni-loop-core .small {
+  font-size: 18px;
+  color: var(--text-muted);
+  letter-spacing: 0.2em;
+  margin-top: 6px;
+}
+.dni-loop-node {
+  position: absolute;
+  width: 320px;
+  padding: 20px 24px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.dni-loop-node.active {
+  border-color: var(--cyan);
+  background: var(--surface-3);
+  box-shadow:
+    0 0 0 4px rgba(34, 211, 238, 0.14),
+    0 0 40px rgba(34, 211, 238, 0.22);
+}
+.dni-loop-idx {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--cyan);
+  letter-spacing: 0.16em;
+  margin-bottom: 6px;
+}
+.dni-loop-label {
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--text);
+}
+.dni-loop-sub {
+  font-size: 22px;
+  color: var(--text-dim);
+  margin-top: 6px;
+}
+
+/* 4. Dual-Series Area/Line Chart */
+.dni-chart-card {
+  width: 100%;
+  padding: 26px 34px 20px;
+}
+.dni-chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.dni-chart-title {
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--text);
+}
+.dni-chart-legend {
+  display: flex;
+  gap: 28px;
+  font-size: 23px;
+  font-weight: 700;
+}
+.dni-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-dim);
+}
+.dni-legend-bar {
+  width: 24px;
+  height: 5px;
+  border-radius: 2px;
+}
+
+/* 5. Target-Lock Quadrant + Funnel */
+.dni-funnel-wrap {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 40px;
+  width: 100%;
+  align-items: center;
+}
+.dni-quadrants {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.dni-quad {
+  position: relative;
+  padding: 26px 26px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  min-height: 205px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.dni-quad.winner {
+  border-color: var(--cyan);
+  background: rgba(34, 211, 238, 0.09);
+  box-shadow: 0 0 38px rgba(34, 211, 238, 0.16);
+}
+.dni-quad-tag {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+.dni-quad.winner .dni-quad-tag {
+  color: var(--cyan);
+}
+.dni-quad-title {
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--text);
+  margin-top: 8px;
+}
+.dni-quad-note {
+  font-size: 23px;
+  color: var(--text-dim);
+  margin-top: 8px;
+}
+.dni-funnel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.dni-funnel-tier {
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  background: linear-gradient(90deg, rgba(19, 29, 43, 0.95), rgba(34, 211, 238, 0.12));
+  border-top: 1px solid rgba(34, 211, 238, 0.35);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 27px;
+  font-weight: 800;
+  color: var(--text);
+  clip-path: polygon(0 0, 100% 0, 94% 100%, 6% 100%);
+}
+.dni-funnel-tier.last {
+  background: linear-gradient(90deg, rgba(14, 42, 34, 0.95), rgba(52, 211, 153, 0.28));
+  border-top-color: rgba(52, 211, 153, 0.65);
+  color: var(--green);
+  box-shadow: 0 0 30px rgba(52, 211, 153, 0.18);
+}
+.dni-funnel-count {
+  font-family: var(--font-mono);
+  font-size: 36px;
+  font-weight: 900;
+}
+
+/* 6. Tactical Three-Card List */
+.dni-three {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+  width: 100%;
+}
+.dni-three-card {
+  position: relative;
+  padding: 36px 30px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.dni-three-meter {
+  height: 4px;
+  width: 100%;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+}
+.dni-three-meter > i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--cyan);
+  transform-origin: left center;
+  transform: scaleX(var(--meter, 0));
+}
+.dni-three-card.green .dni-three-meter > i {
+  background: var(--green);
+}
+.dni-three-card.amber .dni-three-meter > i {
+  background: var(--amber);
+}
+.dni-three-num {
+  font-family: var(--font-mono);
+  font-size: 52px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--cyan);
+}
+.dni-three-card.green .dni-three-num {
+  color: var(--green);
+}
+.dni-three-card.amber .dni-three-num {
+  color: var(--amber);
+}
+.dni-three-title {
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--text);
+}
+.dni-three-body {
+  font-size: 25px;
+  line-height: 1.48;
+  color: var(--text-dim);
+}
+
+/* 7. Subtitle Pill (strictly inside bottom 150px safe band) */
+.subtitle-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  width: 1720px;
+  display: flex;
+  justify-content: center;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.subtitle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 32px;
+  background: rgba(7, 11, 16, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-left: 5px solid var(--cyan);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  font-size: 36px;
+  line-height: 1.3;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: 0.02em;
+  max-width: 1640px;
+}
+
+.subtitle-pill.empty {
+  opacity: 0;
+}

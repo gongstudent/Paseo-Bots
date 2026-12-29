@@ -1,0 +1,328 @@
+/* Bauhaus Poster Components — templates/bauhaus-geo/components.css */
+
+/* 1. Poster Stamp */
+.bh-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 44px;
+  border: 6px solid var(--ink);
+  background: var(--red);
+  color: var(--surface);
+  box-shadow: 10px 10px 0 var(--ink);
+  font-size: 52px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.bh-stamp.circle {
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  padding: 0;
+  background: var(--blue);
+  font-size: 40px;
+  text-align: center;
+  line-height: 1.15;
+}
+.bh-stamp.yellow {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+/* 2. Geometric Diff Subtract */
+.bh-diff {
+  display: grid;
+  grid-template-columns: 1fr 220px 1fr;
+  gap: 28px;
+  align-items: stretch;
+  width: 100%;
+}
+.bh-diff-col {
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.bh-diff-col.old {
+  background: var(--surface);
+}
+.bh-diff-col.new {
+  background: var(--blue);
+  color: var(--surface);
+}
+.bh-diff-head {
+  font-size: 34px;
+  font-weight: 900;
+  padding-bottom: 12px;
+  border-bottom: 4px solid currentColor;
+}
+.bh-diff-item {
+  position: relative;
+  font-size: 28px;
+  font-weight: 700;
+  padding: 14px 18px;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+.bh-diff-item.keep {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.bh-diff-item.cut::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 50%;
+  height: 8px;
+  background: var(--red);
+  transform-origin: left center;
+  transform: rotate(-2deg) scaleX(var(--strike, 0));
+}
+.bh-diff-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--red);
+  color: var(--surface);
+  border: 4px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  padding: 20px 12px;
+}
+.bh-diff-pct {
+  font-family: var(--font-mono);
+  font-size: 62px;
+  font-weight: 900;
+  line-height: 1;
+}
+.bh-diff-lbl {
+  font-size: 22px;
+  font-weight: 900;
+  margin-top: 8px;
+  letter-spacing: 0.08em;
+}
+
+/* 3. Concentric Bauhaus Loop */
+.bh-loop {
+  position: relative;
+  width: 100%;
+  height: 540px;
+}
+.bh-loop svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.bh-loop-node {
+  position: absolute;
+  width: 300px;
+  padding: 20px 22px;
+  transform: translate(-50%, -50%);
+  border: 4px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  background: var(--surface);
+  text-align: center;
+}
+.bh-loop-node.active {
+  background: var(--yellow);
+}
+.bh-loop-idx {
+  display: inline-block;
+  width: 44px;
+  height: 44px;
+  line-height: 38px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--red);
+  color: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+.bh-loop-label {
+  font-size: 30px;
+  font-weight: 900;
+}
+
+/* 4. Dual Stepped Chart */
+.bh-chart {
+  padding: 26px 32px 18px;
+}
+.bh-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.bh-chart-title {
+  font-size: 34px;
+  font-weight: 900;
+}
+.bh-legend {
+  display: flex;
+  gap: 24px;
+  font-size: 24px;
+  font-weight: 800;
+}
+.bh-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.bh-legend i {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--ink);
+}
+
+/* 5. Bauhaus Quadrant + Funnel */
+.bh-qf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  align-items: center;
+  width: 100%;
+}
+.bh-quads {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border: 4px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+.bh-quad {
+  padding: 28px 26px;
+  min-height: 205px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.bh-quad.win {
+  background: var(--yellow);
+}
+.bh-quad-tag {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 900;
+}
+.bh-quad-title {
+  font-size: 34px;
+  font-weight: 900;
+  margin-top: 8px;
+}
+.bh-funnel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.bh-tier {
+  height: 88px;
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  font-size: 28px;
+  font-weight: 900;
+  background: var(--surface);
+}
+.bh-tier.t0 {
+  background: var(--blue);
+  color: var(--surface);
+}
+.bh-tier.t1 {
+  background: var(--surface);
+  color: var(--ink);
+}
+.bh-tier.t2 {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.bh-tier.t3 {
+  background: var(--red);
+  color: var(--surface);
+}
+
+/* 6. Poster Three-Card List */
+.bh-three {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  width: 100%;
+}
+.bh-card {
+  padding: 34px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.bh-card.c0 {
+  background: var(--surface);
+}
+.bh-card.c1 {
+  background: var(--yellow);
+}
+.bh-card.c2 {
+  background: var(--blue);
+  color: var(--surface);
+}
+.bh-card-num {
+  width: 68px;
+  height: 68px;
+  line-height: 60px;
+  border-radius: 50%;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 900;
+  border: 4px solid var(--ink);
+  background: var(--red);
+  color: var(--surface);
+}
+.bh-card-title {
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.bh-card-body {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* 7. Swiss Subtitle Strip */
+.subtitle-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  width: 1720px;
+  display: flex;
+  justify-content: center;
+  z-index: 40;
+  pointer-events: none;
+}
+.subtitle-pill {
+  padding: 12px 30px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--yellow);
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+}
+.subtitle-pill.empty {
+  opacity: 0;
+}

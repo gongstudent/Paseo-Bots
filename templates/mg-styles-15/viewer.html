@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mg-styles-15 统一预览器</title>
+    <style>
+      :root {
+        --bg: #0c0f14;
+        --panel: #141922;
+        --border: rgba(148, 163, 184, 0.22);
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #22d3ee;
+        --amber: #fbbf24;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        height: 100vh;
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        overflow: hidden;
+      }
+      aside {
+        background: var(--panel);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .brand {
+        padding: 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand h1 {
+        font-size: 16px;
+        font-weight: 800;
+      }
+      .brand p {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .item {
+        width: 100%;
+        text-align: left;
+        padding: 9px 11px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 13px;
+      }
+      .item:hover {
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .item.active {
+        background: rgba(34, 211, 238, 0.14);
+        border-color: rgba(34, 211, 238, 0.5);
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .badge {
+        font-size: 10px;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: rgba(251, 191, 36, 0.16);
+        color: var(--amber);
+        flex-shrink: 0;
+      }
+      .badge.ok {
+        background: rgba(52, 211, 153, 0.16);
+        color: #34d399;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+      }
+      button.ctrl,
+      a.ctrl {
+        padding: 6px 12px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: #1c2430;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      button.ctrl.primary {
+        background: var(--accent);
+        color: #0c0f14;
+        border-color: var(--accent);
+      }
+      input[type="range"] {
+        flex: 1;
+        max-width: 420px;
+        accent-color: var(--accent);
+      }
+      .tc {
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        color: var(--muted);
+        min-width: 78px;
+      }
+      .stage-wrap {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        overflow: hidden;
+        position: relative;
+      }
+      .frame-holder {
+        position: relative;
+        width: 100%;
+        max-width: 1280px;
+        aspect-ratio: 16 / 9;
+        background: #000;
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+      iframe {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        border: none;
+        transform-origin: top left;
+      }
+      .warn-note {
+        font-size: 12px;
+        color: var(--amber);
+      }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <h1>mg-styles-15 风格库</h1>
+        <p>Vincentwei1021 · MIT · 15 套原版配方</p>
+      </div>
+      <div class="list" id="style-list"></div>
+    </aside>
+
+    <main>
+      <header>
+        <div class="controls">
+          <button class="ctrl primary" id="play-btn">暂停</button>
+          <input type="range" id="scrub" min="0" max="10000" value="0" />
+          <span class="tc" id="tc">0.00s / 10s</span>
+          <span class="warn-note" id="warn-note"></span>
+        </div>
+        <a class="ctrl" id="prompt-link" href="./prompts/09-bauhaus.md" target="_blank">查看 Prompt 配方</a>
+      </header>
+      <div class="stage-wrap" id="stage-wrap">
+        <div class="frame-holder" id="frame-holder">
+          <iframe id="demo-frame" title="mg-styles-15 demo"></iframe>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const STYLES = [
+        { id: "01-flat-vector", name: "01 · 扁平矢量", pure: true },
+        { id: "02-line-art", name: "02 · 线条动画", pure: true },
+        { id: "03-isometric", name: "03 · 等轴 2.5D", pure: true },
+        { id: "04-3d-render", name: "04 · 3D 渲染", pure: false, note: "原 demo 依赖 .ply 模型" },
+        { id: "05-cel-boil", name: "05 · 逐帧手绘", pure: false, note: "原 demo 依赖纸纹 PNG" },
+        { id: "06-collage", name: "06 · 拼贴剪贴", pure: false, note: "原 demo 依赖贴图与 WAV" },
+        { id: "07-liquid", name: "07 · 液态流动", pure: true },
+        { id: "08-morph", name: "08 · 形变动画", pure: true },
+        { id: "09-bauhaus", name: "09 · 几何包豪斯", pure: true },
+        { id: "10-synthwave", name: "10 · 复古 Synthwave", pure: true },
+        { id: "12-aurora-glass", name: "12 · 弥散玻璃拟态", pure: true },
+        { id: "18-hanazi", name: "18 · 综艺花字 (9:16)", pure: false, note: "原 demo 依赖实拍图" },
+        { id: "19-paperclip", name: "19 · 贴纸科普", pure: false, note: "原 demo 依赖贴纸 PNG" },
+        { id: "20-pixel", name: "20 · 像素风", pure: true },
+        { id: "22-hud", name: "22 · 赛博 HUD / FUI", pure: true },
+      ];
+
+      const listEl = document.getElementById("style-list");
+      const frame = document.getElementById("demo-frame");
+      const holder = document.getElementById("frame-holder");
+      const playBtn = document.getElementById("play-btn");
+      const scrub = document.getElementById("scrub");
+      const tc = document.getElementById("tc");
+      const warnNote = document.getElementById("warn-note");
+      const promptLink = document.getElementById("prompt-link");
+
+      let durationMs = 10000;
+      let tMs = 0;
+      let playing = true;
+      let lastNow = 0;
+      let activeId = "09-bauhaus";
+
+      function fitFrame() {
+        const rect = holder.getBoundingClientRect();
+        const scale = Math.min(rect.width / 1920, rect.height / 1080);
+        frame.style.transform = `scale(${scale})`;
+      }
+      window.addEventListener("resize", fitFrame);
+
+      function renderList() {
+        listEl.innerHTML = "";
+        STYLES.forEach((s) => {
+          const btn = document.createElement("button");
+          btn.className = `item${s.id === activeId ? " active" : ""}`;
+          btn.innerHTML = `<span>${s.name}</span><span class="badge${s.pure ? " ok" : ""}">${s.pure ? "可直跑" : "配方"}</span>`;
+          btn.addEventListener("click", () => loadStyle(s.id));
+          listEl.appendChild(btn);
+        });
+      }
+
+      function seekFrame(ms) {
+        const win = frame.contentWindow;
+        if (!win) return;
+        try {
+          if (typeof win.renderAt === "function") {
+            win.renderAt(ms / 1000);
+          }
+        } catch {
+          // ignore while loading
+        }
+        tc.textContent = `${(ms / 1000).toFixed(2)}s / ${(durationMs / 1000).toFixed(0)}s`;
+        scrub.value = String(Math.round(ms));
+      }
+
+      function loadStyle(id) {
+        const meta = STYLES.find((s) => s.id === id) || STYLES[0];
+        activeId = meta.id;
+        tMs = 0;
+        warnNote.textContent = meta.pure ? "" : meta.note;
+        promptLink.href = `./prompts/${meta.id}.md`;
+        frame.src = `./demos/${meta.id}/index.html`;
+        renderList();
+      }
+
+      frame.addEventListener("load", () => {
+        fitFrame();
+        const win = frame.contentWindow;
+        if (win && win.DEMO && Number(win.DEMO.duration) > 0) {
+          durationMs = Math.round(Number(win.DEMO.duration) * 1000);
+          scrub.max = String(durationMs);
+        } else {
+          durationMs = 10000;
+          scrub.max = "10000";
+        }
+        seekFrame(tMs);
+      });
+
+      playBtn.addEventListener("click", () => {
+        playing = !playing;
+        playBtn.textContent = playing ? "暂停" : "播放";
+      });
+      scrub.addEventListener("input", () => {
+        tMs = Number(scrub.value);
+        seekFrame(tMs);
+      });
+
+      function tick(now) {
+        if (!lastNow) lastNow = now;
+        const dt = now - lastNow;
+        lastNow = now;
+        if (playing) {
+          tMs = (tMs + dt) % durationMs;
+          seekFrame(tMs);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      if (location.protocol === "file:") {
+        warnNote.textContent = "请用 python3 -m http.server -d templates/mg-styles-15 8090 打开";
+      }
+      loadStyle(activeId);
+      requestAnimationFrame(tick);
+    </script>
+  </body>
+</html>

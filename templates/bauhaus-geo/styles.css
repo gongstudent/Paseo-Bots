@@ -1,0 +1,222 @@
+/* Geometric Bauhaus Design System — templates/bauhaus-geo/styles.css */
+
+:root {
+  --paper: #f2ece1;
+  --surface: #fffcf5;
+  --ink: #141414;
+  --ink-muted: #4a4640;
+  --red: #d63626;
+  --blue: #1b4d9b;
+  --yellow: #f2b705;
+  --font-sans:
+    "InterVar", "NotoSansSC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui,
+    sans-serif;
+  --font-mono: "JetBrains Mono", "Noto Sans Mono CJK SC", ui-monospace, monospace;
+
+  --canvas-w: 1920px;
+  --canvas-h: 1080px;
+  --safe-x: 96px;
+  --safe-top: 104px;
+  --subtitle-band: 150px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.canvas {
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  position: relative;
+  overflow: hidden;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to right, rgba(20, 20, 20, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 20, 20, 0.06) 1px, transparent 1px);
+  background-size: 96px 96px;
+}
+
+/* Kinetic edge geometric accents (strictly marginal, never collide with content or subtitle band) */
+.geo-orb {
+  position: absolute;
+  right: -70px;
+  top: -70px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: var(--red);
+  border: 5px solid var(--ink);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.geo-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  background: var(--blue);
+  border-right: 4px solid var(--ink);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.geo-tri {
+  position: absolute;
+  left: 34px;
+  bottom: 162px;
+  width: 0;
+  height: 0;
+  border-left: 34px solid transparent;
+  border-right: 34px solid transparent;
+  border-bottom: 58px solid var(--yellow);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.topbar {
+  position: absolute;
+  top: 26px;
+  left: var(--safe-x);
+  right: var(--safe-x);
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 4px solid var(--ink);
+  padding-bottom: 10px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.bh-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.bh-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.bh-swatch i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+}
+.bh-swatch i.r {
+  background: var(--red);
+  border-radius: 50%;
+}
+.bh-swatch i.b {
+  background: var(--blue);
+}
+.bh-swatch i.y {
+  background: var(--yellow);
+}
+
+.bh-meta {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 12px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.stage {
+  position: absolute;
+  top: var(--safe-top);
+  left: var(--safe-x);
+  right: var(--safe-x);
+  bottom: var(--subtitle-band);
+  z-index: 10;
+}
+
+.camera-wrap {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.bh-block {
+  background: var(--surface);
+  border: 4px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+.bh-kicker {
+  display: inline-block;
+  padding: 4px 14px;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.bh-title {
+  font-size: 64px;
+  line-height: 1.08;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.bh-title .mark-red {
+  background: var(--red);
+  color: var(--surface);
+  padding: 0 12px;
+  display: inline-block;
+}
+.bh-title .mark-blue {
+  background: var(--blue);
+  color: var(--surface);
+  padding: 0 12px;
+  display: inline-block;
+}
+
+.honest-tag {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  padding: 3px 10px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--ink);
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+  pointer-events: none;
+  z-index: 30;
+}
