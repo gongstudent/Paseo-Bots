@@ -14,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { configureAppUpdateFeed } from "./app-update-feed";
 import type { AppReleaseChannel } from "./app-update-rollout";
 
-const RELEASES_PATH = "/getpaseo/paseo/releases";
+const RELEASES_PATH = "/gongstudent/Paseo-Bots/releases";
 // GitHub's releases.atom lists this many of the newest releases.
 const ATOM_FEED_SIZE = 10;
 
@@ -146,7 +146,7 @@ type Reader = (updater: HarnessUpdater) => void;
 /** The configuration Paseo shipped before Nightly, reading app-update.yml's GitHub feed. */
 function shippedReader(channel: "stable" | "beta"): Reader {
   return (updater) => {
-    updater.setFeedURL({ provider: "github", owner: "getpaseo", repo: "paseo" });
+    updater.setFeedURL({ provider: "github", owner: "gongstudent", repo: "Paseo-Bots" });
     updater.allowPrerelease = channel === "beta";
     updater.channel = channel === "beta" ? "beta" : "latest";
     updater.allowDowngrade = false;
